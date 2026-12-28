@@ -1,0 +1,864 @@
+P12F.bit_nonneg.{u_1} {α : Type u_1} (A : α → α → Bool) (p : α × α) : 0 ≤ P12F.bit A p
+P12F.bit_unit.{u_1} {α : Type u_1} (A : α → α → Bool) (p : α × α) : P12F.bit A p ≤ 1
+P12F.canonical_nonneg.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool) :
+  0 ≤
+    ∑ z ∈ P12F.samples α,
+      (↑(P12F.contribution A (z P12F.Vertex.a) (z P12F.Vertex.b) (z P12F.Vertex.c) (z P12F.Vertex.d)
+            (z P12F.Vertex.e)) +
+        6 / (↑(Fintype.card α) - 4))
+P12F.complete_tuple.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] {u v w x y : α} (huv : u ≠ v) (huw : u ≠ w)
+  (hvw : v ≠ w) (hxy : (x, y) ∈ (P12F.rest u v w).offDiag) : Function.Injective (P12F.tuple u v w x y)
+P12F.contribution_row (G : P12F.Graph) (u v w x y : P12F.Vertex) :
+  P12F.contribution (P12F.edge G) u v w x y = P12F.row G u v w x y
+P12F.correction.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool)
+  (loop : ∀ (i : α), A i i = false) (sym : ∀ (i j : α), A i j = A j i) :
+  -720 / (↑(Fintype.card α) - 4) ≤ P12F.mean A fun G => ↑(P12F.R G)
+P12F.count_eq (G : P12F.Graph) : P12F.components G = P12F.fastCount G
+P12F.density_eq.{u_1} {α : Type u_1} [Fintype α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool) :
+  ∑ p ∈ P12F.pairs α, P12F.bit A p = P12F.density A * ↑(P12F.pairs α).card
+P12F.density_le.{u_1} {α : Type u_1} [Fintype α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool) : P12F.density A ≤ 1
+P12F.density_nonneg.{u_1} {α : Type u_1} [Fintype α] (A : α → α → Bool) : 0 ≤ P12F.density A
+P12F.disjoint_sum.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool) :
+  ↑(P12F.samples α).card * (P12F.density A * (P12F.density A - 4 / ↑(Fintype.card α))) ≤
+    ∑ z ∈ P12F.samples α, P12F.both A z
+P12F.edge_comm (G : P12F.Graph) (x y : P12F.Vertex) : P12F.edge G x y = P12F.edge G y x
+P12F.edge_sum.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool) :
+  ∑ z ∈ P12F.samples α, P12F.bit A (z P12F.Vertex.c, z P12F.Vertex.d) = ↑(P12F.samples α).card * P12F.density A
+P12F.every (x : P12F.Vertex) : x ∈ P12F.verts
+P12F.fiber_sum.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] {u v w : α} (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w)
+  (F : (P12F.Vertex → α) → ℝ) :
+  ∑ z ∈ P12F.samples α with P12F.roots z = (u, v, w), F z =
+    ∑ xy ∈ (P12F.rest u v w).offDiag, F (P12F.tuple u v w xy.1 xy.2)
+P12F.finite_five.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool)
+  (loop : ∀ (i : α), A i i = false) (sym : ∀ (i j : α), A i j = A j i) :
+  P12F.bFive (P12F.density A) + P12F.mean A P12F.noncut / 192 -
+      (720 / (↑(Fintype.card α) - 4) + 900 * P12F.density A / ↑(Fintype.card α)) / 192 ≤
+    P12F.mean A P12F.loss
+P12F.five_integer (G : P12F.Graph) :
+  have t := 2 ^ (P12F.components G - 1);
+  t * (180 - 45 * P12F.j G + 15 * P12F.P G + P12F.R G + P12F.pen G) ≤ 192 * (t - 1)
+P12F.five_loss (G : P12F.Graph) : P12F.baseTerm G + ↑(P12F.pen G) ≤ 192 * P12F.loss G
+P12F.five_tight (G : P12F.Graph) (hG : P12F.pen G = 0) :
+  have t := 2 ^ (P12F.components G - 1);
+  t * (180 - 45 * P12F.j G + 15 * P12F.P G + P12F.R G) = 192 * (t - 1)
+P12F.fixed_ab.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (z : P12F.Vertex → α) (hz : z ∈ P12F.samples α)
+  (p : α × α) (hp : p ∈ P12F.safe (z P12F.Vertex.a) (z P12F.Vertex.b)) :
+  P12F.replacePair z p P12F.Vertex.a = z P12F.Vertex.a ∧ P12F.replacePair z p P12F.Vertex.b = z P12F.Vertex.b
+P12F.induced_edge.{u_1} {α : Type u_1} (A : α → α → Bool) (loop : ∀ (i : α), A i i = false)
+  (sym : ∀ (i j : α), A i j = A j i) (z : P12F.Vertex → α) : P12F.edge (P12F.induced A z) = fun i j => A (z i) (z j)
+P12F.instantiate (f : P12F.Graph → Bool) (h : P12F.allGraphs f) (G : P12F.Graph) : f G = true
+P12F.lost_card.{u_1} {α : Type u_1} [DecidableEq α] [Fintype α] (hm : 5 ≤ Fintype.card α) {x y : α} (h : x ≠ y) :
+  ↑(P12F.pairs α \ P12F.safe x y).card ≤ 4 / ↑(Fintype.card α) * ↑(P12F.pairs α).card
+P12F.mean_P.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool)
+  (loop : ∀ (i : α), A i i = false) (sym : ∀ (i j : α), A i j = A j i) :
+  15 * (P12F.density A * (P12F.density A - 4 / ↑(Fintype.card α))) ≤ P12F.mean A fun G => ↑(P12F.P G)
+P12F.mean_add.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (A : α → α → Bool) (F G : P12F.Graph → ℝ) :
+  (P12F.mean A fun z => F z + G z) = P12F.mean A F + P12F.mean A G
+P12F.mean_const.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool) (r : ℝ) :
+  (P12F.mean A fun x => r) = r
+P12F.mean_edge.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool)
+  (loop : ∀ (i : α), A i i = false) (sym : ∀ (i j : α), A i j = A j i) (u v w x y : P12F.Vertex)
+  (hp : Function.Injective (P12F.tuple u v w x y)) : (P12F.mean A fun G => ↑(P12F.adj G u v)) = P12F.density A
+P12F.mean_five.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool)
+  (loop : ∀ (i : α), A i i = false) (sym : ∀ (i j : α), A i j = A j i) :
+  (((180 - 45 * P12F.mean A fun G => ↑(P12F.j G)) + 15 * P12F.mean A fun G => ↑(P12F.P G)) -
+        720 / (↑(Fintype.card α) - 4) +
+      P12F.mean A fun G => ↑(P12F.pen G)) ≤
+    192 * P12F.mean A P12F.loss
+P12F.mean_j.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool)
+  (loop : ∀ (i : α), A i i = false) (sym : ∀ (i j : α), A i j = A j i) :
+  (P12F.mean A fun G => ↑(P12F.j G)) = 10 * P12F.density A
+P12F.mean_mono.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (A : α → α → Bool) (F G : P12F.Graph → ℝ)
+  (hfg : ∀ (z : P12F.Graph), F z ≤ G z) : P12F.mean A F ≤ P12F.mean A G
+P12F.mean_pair.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool)
+  (loop : ∀ (i : α), A i i = false) (sym : ∀ (i j : α), A i j = A j i) (u v w x y : P12F.Vertex)
+  (hp : Function.Injective (P12F.tuple u v w x y)) :
+  P12F.density A * (P12F.density A - 4 / ↑(Fintype.card α)) ≤ P12F.mean A fun G => ↑(P12F.adj G u v) * ↑(P12F.adj G w x)
+P12F.mean_scale.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (A : α → α → Bool) (r : ℝ) (F : P12F.Graph → ℝ) :
+  (P12F.mean A fun z => r * F z) = r * P12F.mean A F
+P12F.mean_sub.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (A : α → α → Bool) (F G : P12F.Graph → ℝ) :
+  (P12F.mean A fun z => F z - G z) = P12F.mean A F - P12F.mean A G
+P12F.mem_pairs.{u_1} {α : Type u_1} [Fintype α] {p : α × α} : p ∈ P12F.pairs α ↔ p.1 ≠ p.2
+P12F.mem_samples.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] {z : P12F.Vertex → α} :
+  z ∈ P12F.samples α ↔ Function.Injective z
+P12F.noncut_eq (G : P12F.Graph) : P12F.noncut G = ↑(P12F.pen G)
+P12F.ordered_row.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool)
+  (loop : ∀ (i : α), A i i = false) (sym : ∀ (i j : α), A i j = A j i) (u v w x y : P12F.Vertex)
+  (hp : Function.Injective (P12F.tuple u v w x y)) :
+  -6 / (↑(Fintype.card α) - 4) ≤ P12F.mean A fun G => ↑(P12F.row G u v w x y)
+P12F.pair_count.{u_1} {α : Type u_1} (s : Finset α) (hn : 2 ≤ s.card) : ↑s.offDiag.card = ↑s.card * (↑s.card - 1)
+P12F.pair_identity.{u_1} {α : Type u_1} (s : Finset α) (f : α → ℝ) :
+  ∑ xy ∈ s.offDiag, f xy.1 * f xy.2 = (∑ x ∈ s, f x) ^ 2 - ∑ x ∈ s, f x ^ 2
+P12F.pair_lower.{u_1} {α : Type u_1} (s : Finset α) (f : α → ℝ) (hf : ∀ x ∈ s, f x ^ 2 ≤ 1) :
+  -↑s.card ≤ ∑ xy ∈ s.offDiag, f xy.1 * f xy.2
+P12F.pair_mean.{u_1} {α : Type u_1} (s : Finset α) (hn : 2 ≤ s.card) (f : α → ℝ) (hf : ∀ x ∈ s, f x ^ 2 ≤ 1) :
+  -1 / (↑s.card - 1) ≤ (∑ xy ∈ s.offDiag, f xy.1 * f xy.2) / ↑s.offDiag.card
+P12F.pairs_card.{u_1} {α : Type u_1} [Fintype α] (hm : 5 ≤ Fintype.card α) :
+  ↑(P12F.pairs α).card = ↑(Fintype.card α) * (↑(Fintype.card α) - 1)
+P12F.pairs_pos.{u_1} {α : Type u_1} [Fintype α] (hm : 5 ≤ Fintype.card α) : 0 < ↑(P12F.pairs α).card
+P12F.path_iff (G : P12F.Graph) (x y : P12F.Vertex) : P12F.path G x 4 y = true ↔ P12F.connected G x y
+P12F.pen_one_iff (G : P12F.Graph) : P12F.pen G = 1 ↔ ¬P12F.IsCut G
+P12F.pen_zero_iff (G : P12F.Graph) : P12F.pen G = 0 ↔ P12F.IsCut G
+P12F.reindex_samples.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (σ : P12F.Vertex → P12F.Vertex)
+  (hσ : Function.Injective σ) (F : (P12F.Vertex → α) → ℝ) : ∑ z ∈ P12F.samples α, F (z ∘ σ) = ∑ z ∈ P12F.samples α, F z
+P12F.represents (f : P12F.Vertex → P12F.Vertex → Bool) (loop : ∀ (x : P12F.Vertex), f x x = false)
+  (sym : ∀ (x y : P12F.Vertex), f x y = f y x) : ∃ G, P12F.edge G = f
+P12F.rest_size.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] {u v w : α} (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w) :
+  (P12F.rest u v w).card = Fintype.card α - 3
+P12F.row_induced.{u_1} {α : Type u_1} (A : α → α → Bool) (loop : ∀ (i : α), A i i = false)
+  (sym : ∀ (i j : α), A i j = A j i) (z : P12F.Vertex → α) (u v w x y : P12F.Vertex) :
+  P12F.row (P12F.induced A z) u v w x y = P12F.contribution A (z u) (z v) (z w) (z x) (z y)
+P12F.row_lower.{u_1} {α : Type u_1} (s : Finset α) (A : α → α → Bool) (u v w : α) :
+  -6 * ↑s.card ≤ ∑ xy ∈ s.offDiag, ↑(P12F.contribution A u v w xy.1 xy.2)
+P12F.row_mean.{u_1} {α : Type u_1} (s : Finset α) (hn : 2 ≤ s.card) (A : α → α → Bool) (u v w : α) :
+  -6 / (↑s.card - 1) ≤ (∑ xy ∈ s.offDiag, ↑(P12F.contribution A u v w xy.1 xy.2)) / ↑s.offDiag.card
+P12F.safe_subset.{u_1} {α : Type u_1} [DecidableEq α] [Fintype α] (x y : α) : P12F.safe x y ⊆ P12F.pairs α
+P12F.safe_sum.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool) {x y : α}
+  (h : x ≠ y) : (P12F.density A - 4 / ↑(Fintype.card α)) * ↑(P12F.pairs α).card ≤ ∑ p ∈ P12F.safe x y, P12F.bit A p
+P12F.samples_pos.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (hm : 5 ≤ Fintype.card α) : 0 < (P12F.samples α).card
+P12F.send_first.{u_1} {α : Type u_1} [DecidableEq α] {x y u v : α} (h : x ≠ y) (k : u ≠ v) :
+  (P12F.sendPair x y u v) x = u
+P12F.send_fixes.{u_1} {α : Type u_1} [DecidableEq α] {x y u v t : α} (hx : t ≠ x) (hy : t ≠ y) (hu : t ≠ u)
+  (hv : t ≠ v) : (P12F.sendPair x y u v) t = t
+P12F.send_second.{u_1} {α : Type u_1} [DecidableEq α] (x y u v : α) : (P12F.sendPair x y u v) y = v
+P12F.sound (G : P12F.Graph) (x : P12F.Vertex) {n : ℕ} {y : P12F.Vertex} (h : P12F.path G x n y = true) :
+  P12F.connected G x y
+P12F.stability : P12F.allGraphs P12F.stable
+P12F.sum_ab.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool) :
+  ∑ z ∈ P12F.samples α, P12F.bit A (z P12F.Vertex.a, z P12F.Vertex.b) = ↑(P12F.samples α).card * P12F.density A
+P12F.swap_sum.{u_1} {α : Type u_1} [DecidableEq α] [Fintype α] (F : (P12F.Vertex → α) → ℝ) :
+  ∑ z ∈ P12F.samples α, ∑ p ∈ P12F.pairs α, F (P12F.replacePair z p) = ∑ z ∈ P12F.samples α, ∑ _p ∈ P12F.pairs α, F z
+P12F.swapped_cd.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (A : α → α → Bool) (z : P12F.Vertex → α)
+  (hz : z ∈ P12F.samples α) (p : α × α) (hp : p ∈ P12F.pairs α) :
+  P12F.bit A (P12F.replacePair z p P12F.Vertex.c, P12F.replacePair z p P12F.Vertex.d) = P12F.bit A p
+P12F.switched_product.{u_1} {α : Type u_1} [Fintype α] [DecidableEq α] (hm : 5 ≤ Fintype.card α) (A : α → α → Bool)
+  (z : P12F.Vertex → α) (hz : z ∈ P12F.samples α) :
+  P12F.bit A (z P12F.Vertex.a, z P12F.Vertex.b) * ((P12F.density A - 4 / ↑(Fintype.card α)) * ↑(P12F.pairs α).card) ≤
+    ∑ p ∈ P12F.pairs α, P12F.both A (P12F.replacePair z p)
+P12F.tight_iff (G : P12F.Graph) : P12F.baseTerm G = 192 * P12F.loss G ↔ P12F.IsCut G
+P12F.verified : P12F.allGraphs P12F.check
+P12S.a_later {n : ℕ} (hn : 5 ≤ n) : P12S.a n ≤ 6 / 63
+P12S.a_positive {n : ℕ} (hn : 4 ≤ n) : 0 ≤ P12S.a n
+P12S.active {b x : ℝ} (hb : 0 < b) (hu : b ≤ 1) (hx : 0 ≤ x) (hh : x ≤ 1 / 2) {n : ℕ} (hn : 1 ≤ n)
+  (hc : P12S.scaled (n - 1) b x ≤ P12S.scaled n b x) : 2 * x * (1 - x) * 2 ^ n < 1
+P12S.active_test_bound.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [LinearOrder ι] [Fintype α] [DecidableEq α]
+  (G : P12S.Graph α) (w : α → ℝ) (hw : ∀ (i : α), 0 ≤ w i) (hm : P12S.mass w = 1) {b x : ℝ} (hb : 0 < b) (hu : b ≤ 1)
+  (hx : 0 ≤ x) (hh : x ≤ 1 / 2) {n : ℕ} (hn : 4 ≤ n) (size : Fintype.card ι = n + 2)
+  (hp : P12S.pairs G w w = 2 * x * (1 - x)) (hc : P12S.scaled (n - 1) b x ≤ P12S.scaled n b x) :
+  P12S.scaled n b x + b ^ (n + 2) * P12S.distance G w / 1000 ≤ b ^ (n + 2) * P12S.avg (fun x => w) (P12S.ambiguity G)
+P12S.actual_loss.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] (G : P12S.Graph α) {n : ℕ} [LinearOrder ι]
+  (size : Fintype.card ι = n + 2) : P12S.Envelope G n (P12S.ambiguity G)
+P12S.at_least_linear (j : ℕ) : ↑j + 1 ≤ 2 ^ j
+P12S.at_least_two.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] (S : Finset (ι × ι)) (h : Nonempty ι) :
+  2 ≤ Fintype.card (P12S.labels S)
+P12S.average_edges.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [DecidableEq ι] (G : P12S.Graph α) [Fintype ι] [Fintype α]
+  [DecidableEq α] (u : α → ℝ) (n : ℕ) (size : Fintype.card ι = n + 2) :
+  P12S.avg (fun x => u) (P12S.countE G Finset.univ) = (↑n + 2) * (↑n + 1) / 2 * P12S.mass u ^ n * P12S.pairs G u u
+P12S.avg_add.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [Fintype α] [DecidableEq ι] (w : ι → α → ℝ)
+  (f g : (ι → α) → ℝ) : (P12S.avg w fun X => f X + g X) = P12S.avg w f + P12S.avg w g
+P12S.avg_const.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [Fintype α] [DecidableEq ι] (w : ι → α → ℝ)
+  (b : ℝ) : (P12S.avg w fun x => b) = b * ∏ i, P12S.mass (w i)
+P12S.avg_count.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [DecidableEq ι] (G : P12S.Graph α) [Fintype ι] [Fintype α]
+  (w : ι → α → ℝ) (s : Finset ι) :
+  P12S.avg w (P12S.countE G s) = (∑ i ∈ s, ∑ j ∈ s.erase i, P12S.avg w fun X => P12S.edge G (X i) (X j)) / 2
+P12S.avg_disjoint.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] [Fintype α] [DecidableEq α]
+  {i j k l : ι} (G : P12S.Graph α) (u : α → ℝ) (ij : j ≠ i) (ik : k ≠ i) (il : l ≠ i) (jk : k ≠ j) (jl : l ≠ j)
+  (kl : l ≠ k) :
+  (P12S.avg (fun x => u) fun X => P12S.edge G (X i) (X j) * P12S.edge G (X k) (X l)) =
+    P12S.pairs G u u ^ 2 * P12S.mass u ^ (Fintype.card ι - 4)
+P12S.avg_div.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [Fintype α] [DecidableEq ι] (w : ι → α → ℝ)
+  (f : (ι → α) → ℝ) (b : ℝ) : (P12S.avg w fun X => f X / b) = P12S.avg w f / b
+P12S.avg_edge.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] [Fintype α] [DecidableEq α] {i j : ι}
+  (G : P12S.Graph α) (w : ι → α → ℝ) (ij : j ≠ i) :
+  (P12S.avg w fun X => P12S.edge G (X i) (X j)) =
+    P12S.pairs G (w i) (w j) * ∏ r ∈ (Finset.univ.erase j).erase i, P12S.mass (w r)
+P12S.avg_le.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [Fintype α] [DecidableEq ι] (w : ι → α → ℝ)
+  (f g : (ι → α) → ℝ) (hw : ∀ (i : ι) (x : α), 0 ≤ w i x) (h : ∀ (X : ι → α), f X ≤ g X) : P12S.avg w f ≤ P12S.avg w g
+P12S.avg_mul.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [Fintype α] [DecidableEq ι] (w : ι → α → ℝ)
+  (f : (ι → α) → ℝ) (b : ℝ) : (P12S.avg w fun X => b * f X) = b * P12S.avg w f
+P12S.avg_prod.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [Fintype α] [DecidableEq ι] (w V : ι → α → ℝ) :
+  (P12S.avg w fun X => ∏ i, V i (X i)) = ∏ i, ∑ x, w i x * V i x
+P12S.avg_right.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [Fintype α] [DecidableEq ι] (w : ι → α → ℝ)
+  (f : (ι → α) → ℝ) (b : ℝ) : (P12S.avg w fun X => f X * b) = P12S.avg w f * b
+P12S.avg_sub.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [Fintype α] [DecidableEq ι] (w : ι → α → ℝ)
+  (f g : (ι → α) → ℝ) : (P12S.avg w fun X => f X - g X) = P12S.avg w f - P12S.avg w g
+P12S.avg_sum.{u_1, u_2, u_3} {ι : Type u_1} {α : Type u_2} [Fintype ι] [Fintype α] [DecidableEq ι] (w : ι → α → ℝ)
+  {β : Type u_3} (s : Finset β) (F : β → (ι → α) → ℝ) : (P12S.avg w fun X => ∑ j ∈ s, F j X) = ∑ j ∈ s, P12S.avg w (F j)
+P12S.avg_two.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] [Fintype α] [DecidableEq α] {i j : ι}
+  (w : ι → α → ℝ) (ij : j ≠ i) (V : α → α → ℝ) :
+  (P12S.avg w fun X => V (X i) (X j)) =
+    (∑ x, w i x * ∑ y, w j y * V x y) * ∏ r ∈ (Finset.univ.erase j).erase i, P12S.mass (w r)
+P12S.avg_wedge.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] [Fintype α] [DecidableEq α]
+  {i j k : ι} (G : P12S.Graph α) (u : α → ℝ) (ij : j ≠ i) (ik : k ≠ i) (jk : k ≠ j) :
+  (P12S.avg (fun x => u) fun X => P12S.edge G (X i) (X j) * P12S.edge G (X i) (X k)) =
+    P12S.wedges G u * P12S.mass u ^ (Fintype.card ι - 3)
+P12S.bend_increasing {r j : ℕ} (hr : 2 ≤ r) (hj : r ≤ j) : P12S.bend r ≤ P12S.bend j
+P12S.bend_nonneg {j : ℕ} (hj : 2 ≤ j) : 0 ≤ P12S.bend j
+P12S.bend_step {j : ℕ} (hj : 2 ≤ j) : P12S.bend j ≤ P12S.bend (j + 1)
+P12S.bent_power {r k : ℕ} (_hk : 2 ≤ k) (hr : r ≤ k) : 2 ^ r - 1 ≤ ↑r + P12S.bend k * (↑r - 1) * ↑r
+P12S.bernoulli {z : ℝ} (hz : z ≤ 1) (m : ℕ) : 1 - ↑m * z ≤ (1 - z) ^ m
+P12S.bound_h {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) : h ≤ 73 / 1000
+P12S.bound_x {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) : x ≤ 323 / 10000
+P12S.bounded_pairs.{u_1} {α : Type u_1} [Fintype α] (G : P12S.Graph α) {u v : α → ℝ} (hu : ∀ (i : α), 0 ≤ u i)
+  (hv : ∀ (i : α), 0 ≤ v i) : P12S.pairs G u v ≤ P12S.mass u * P12S.mass v
+P12S.combine_loss {n : ℕ} {x h U T M : ℝ} (w : P12S.Budget n h x U T M) :
+  P12S.g n * P12S.lower n h U T M =
+    P12S.g n * ((1 - h) ^ (n + 2) - (↑n + 2) / 2 * (1 - h) ^ n * U * P12S.eta n h U) +
+        P12S.g n * (h ^ (n + 2) - (↑n + 2) / 2 * h ^ n * T) +
+      (↑n + 2) * (147 / 100 * P12S.g n * (1 - h) ^ n * M - (↑n + 1) * ↑n / 4 * h * (1 - h) ^ (n - 1) * U)
+P12S.compare_power {n : ℕ} (hn : 5 ≤ n) :
+  ↑n - 1 ≤ 4 / 32 * 2 ^ n ∧ ↑n ≤ 5 / 32 * 2 ^ n ∧ ↑n + 1 ≤ 6 / 32 * 2 ^ n ∧ (↑n + 1) * ↑n ≤ 30 / 32 * 2 ^ n
+P12S.compare_sides {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) :
+  P12S.edit U T M / 1000 ≤
+    (P12S.ratio n h x - P12S.cost n h U) * U / 2 + (P12S.ratio n h x - (h / (1 - h)) ^ n) * T / 2 +
+      (147 / 100 - P12S.ratio n h x) * M
+P12S.cost_four {h x U T M : ℝ} (w : P12S.Budget 4 h x U T M) : P12S.cost 4 h U ≤ 14 / 10
+P12S.cost_four_local {h x U T M : ℝ} (w : P12S.Budget 4 h x U T M) (hx : h ≤ x) :
+  P12S.cost 4 h U ≤ 77 / 100 + 78 / 10 * h
+P12S.cost_later {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) (hn : 5 ≤ n) : P12S.cost n h U ≤ 122 / 100
+P12S.cost_later_local {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) (hn : 5 ≤ n) (hx : h ≤ x) :
+  P12S.cost n h U ≤ 9 / 10
+P12S.cost_le {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) {z A P V K G : ℝ} (hz : h ≤ z) (hz' : z < 1)
+  (ha : P12S.a n ≤ A) (ha' : A ≤ 1) (hp : U ≤ P) (hv : (↑n - 1) * U ≤ V) (hk : (↑n + 1) * ↑n * h ≤ K)
+  (hg : G ≤ P12S.g n) (hg' : 0 < G) (hc : P12S.t / (1 - z) + P / ((1 - z) * P12S.t) + V / (2 * (1 - z) ^ 2) ≤ 1) :
+  P12S.cost n h U ≤ P12S.cap z A P V K G
+P12S.cost_upper {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) : P12S.cost n h U ≤ 14 / 10
+P12S.count_delete.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [DecidableEq ι] (G : P12S.Graph α) {s : Finset ι} {i : ι}
+  (hi : i ∈ s) (X : ι → α) : P12S.countE G s X = P12S.row G (s.erase i) i X + P12S.countE G (s.erase i) X
+P12S.count_delete_two.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [DecidableEq ι] (G : P12S.Graph α) {s : Finset ι}
+  {i j : ι} (hi : i ∈ s) (hj : j ∈ s.erase i) (X : ι → α) :
+  have S := (s.erase i).erase j;
+  P12S.countE G s X = P12S.edge G (X i) (X j) + P12S.row G S i X + P12S.row G S j X + P12S.countE G S X
+P12S.count_gap.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] (G : P12S.Graph α) [LinearOrder ι] (X : ι → α) :
+  P12S.countE G Finset.univ X = 0 ∨ 1 ≤ P12S.countE G Finset.univ X
+P12S.count_nonneg.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [DecidableEq ι] (G : P12S.Graph α) (s : Finset ι)
+  (X : ι → α) : 0 ≤ P12S.countE G s X
+P12S.cut_lower.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [LinearOrder ι] [Fintype α] [DecidableEq α] {n : ℕ}
+  {x : ℝ} (G : P12S.Graph α) (u v : α → ℝ) (hu : ∀ (i : α), 0 ≤ u i) (hv : ∀ (i : α), 0 ≤ v i)
+  (hm : P12S.mass u = 1 - P12S.mass v) (hd : ∀ (i : α), u i ≠ 0 → P12S.deg G u i ≤ P12S.t)
+  (hz : ∀ (i : α), v i ≠ 0 → P12S.mass u - P12S.deg G u i ≤ 53 / 100)
+  (w :
+    P12S.Budget n (P12S.mass v) x (P12S.pairs G u u) (P12S.pairs G v v) (P12S.mass v * P12S.mass u - P12S.pairs G v u))
+  (size : Fintype.card ι = n + 2) {f : (ι → α) → ℝ} (H : P12S.Envelope G n f) :
+  P12S.g n * P12S.target n x +
+      P12S.edit (P12S.pairs G u u) (P12S.pairs G v v) (P12S.mass v * P12S.mass u - P12S.pairs G v u) / 1000 ≤
+    P12S.avg (fun x i => v i + u i) f
+P12S.deg_le.{u_1} {α : Type u_1} (G : P12S.Graph α) [Fintype α] {u : α → ℝ} (hu : ∀ (x : α), 0 ≤ u x) (x : α) :
+  P12S.deg G u x ≤ P12S.mass u
+P12S.deg_nonneg.{u_1} {α : Type u_1} (G : P12S.Graph α) [Fintype α] {u : α → ℝ} (hu : ∀ (x : α), 0 ≤ u x) (x : α) :
+  0 ≤ P12S.deg G u x
+P12S.denom {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) : 0 < 1 - h - x
+P12S.edge_nonneg.{u_1} {α : Type u_1} (G : P12S.Graph α) (x y : α) : 0 ≤ P12S.edge G x y
+P12S.edge_sq.{u_1} {α : Type u_1} (G : P12S.Graph α) (x y : α) : P12S.edge G x y * P12S.edge G x y = P12S.edge G x y
+P12S.edge_sym.{u_1} {α : Type u_1} (G : P12S.Graph α) (x y : α) : P12S.edge G x y = P12S.edge G y x
+P12S.edge_zero_one.{u_1} {α : Type u_1} (G : P12S.Graph α) (x y : α) : P12S.edge G x y = 0 ∨ P12S.edge G x y = 1
+P12S.edit_pos {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) : 0 ≤ P12S.edit U T M
+P12S.envelope_nonneg.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] (G : P12S.Graph α) {n : ℕ} [DecidableEq ι]
+  {f : (ι → α) → ℝ} (H : P12S.Envelope G n f) (X : ι → α) : 0 ≤ f X
+P12S.exists_stop {X Y : ℝ} (hx : 0 ≤ X) (hy : 0 < Y) (hxy : X ≤ Y) (hu : Y < 1) :
+  ∃ k, P12S.test (k + 1) X Y ≤ P12S.test k X Y
+P12S.expand_weight.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] (u v : α → ℝ)
+  (hu : ∀ (x : α), 0 ≤ u x) (hv : ∀ (x : α), 0 ≤ v x) (size : 2 ≤ Fintype.card ι) (X : ι → α) :
+  P12S.wt (fun x => u) X + P12S.wt (fun x => v) X + ∑ i, P12S.wt (P12S.special i u v) X ≤
+    P12S.wt (fun x x_1 => v x_1 + u x_1) X
+P12S.factor {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) : (x - h) * (1 - h - x) = (U + T) / 2 - M
+P12S.factor_gain {Y : ℝ} (n : ℕ) (h : P12S.step (n + 1) ≤ (P12S.step (n + 1) + 1) * Y) :
+  P12S.g n * (1 + (1 / P12S.step (n + 1)) ^ 2) < P12S.g (n + 1) * Y
+P12S.falls {X Y : ℝ} {n : ℕ} (hx : 0 ≤ X) (hy : 0 < Y) (hxy : X ≤ Y) (hs : X + Y ≤ 1)
+  (h : P12S.test (n + 1) X Y ≤ P12S.test n X Y) (m : ℕ) (hm : n < m) : P12S.test (m + 1) X Y < P12S.test m X Y
+P12S.feasible.{u_1} {α : Type u_1} [Fintype α] (G : P12S.Graph α) {n : ℕ} {x : ℝ} {w : α → ℝ} (hw : ∀ (i : α), 0 ≤ w i)
+  (hm : P12S.mass w = 1) (hn : 4 ≤ n) (x0 : 0 ≤ x) (xh : x ≤ 1 / 2) (hp : P12S.pairs G w w = 2 * x * (1 - x))
+  (small : P12S.pairs G w w * 2 ^ n ≤ 1) :
+  have u := P12S.low G w;
+  have v := P12S.high G w;
+  P12S.Budget n (P12S.mass v) x (P12S.pairs G u u) (P12S.pairs G v v) (P12S.mass v * P12S.mass u - P12S.pairs G v u)
+P12S.frame_star.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] (G : P12S.Graph α) (i : ι)
+  (X : ι → α) : P12S.starValue G i X = ∏ j, P12S.frame G i (X i) j (X j)
+P12S.g_after (n : ℕ) : P12S.g (n + 1) * (P12S.step n + 2) = P12S.step n + 1
+P12S.g_before (n : ℕ) : P12S.g n * (P12S.step (n + 1) + 2) = P12S.step (n + 1) - 2
+P12S.g_later {n : ℕ} (hn : 5 ≤ n) : 63 / 64 ≤ P12S.g n
+P12S.g_lower {n : ℕ} (hn : 4 ≤ n) : 31 / 32 ≤ P12S.g n
+P12S.g_pos {n : ℕ} (hn : 4 ≤ n) : 0 < P12S.g n
+P12S.g_positive (n : ℕ) : 0 < P12S.g n
+P12S.g_step (n : ℕ) : P12S.g n * (P12S.step n + 2) = P12S.step n
+P12S.high_average.{u_1} {α : Type u_1} [Fintype α] (G : P12S.Graph α) {w : α → ℝ} (hw : ∀ (i : α), 0 ≤ w i) :
+  P12S.mass (P12S.high G w) * P12S.t ≤
+    P12S.pairs G (P12S.high G w) (P12S.high G w) + P12S.pairs G (P12S.high G w) (P12S.low G w)
+P12S.high_pos.{u_1} {α : Type u_1} [Fintype α] (G : P12S.Graph α) {w : α → ℝ} (hw : ∀ (i : α), 0 ≤ w i) (i : α) :
+  0 ≤ P12S.high G w i
+P12S.high_ratio {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) : (h / (1 - h)) ^ n ≤ 1 / 10
+P12S.keep_cases.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] [Fintype α] (u v : α → ℝ)
+  (hu : ∀ (x : α), 0 ≤ u x) (hv : ∀ (x : α), 0 ≤ v x) (size : 2 ≤ Fintype.card ι) (f : (ι → α) → ℝ)
+  (hf : ∀ (X : ι → α), 0 ≤ f X) :
+  P12S.avg (fun x => u) f + P12S.avg (fun x => v) f + ∑ i, P12S.avg (P12S.special i u v) f ≤
+    P12S.avg (fun x x_1 => v x_1 + u x_1) f
+P12S.keep_terms.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] (a b : ι → ℝ) (ha : ∀ (i : ι), 0 ≤ a i)
+  (hb : ∀ (i : ι), 0 ≤ b i) (size : 2 ≤ Fintype.card ι) :
+  ∏ i, a i + ∏ i, b i + ∑ i, b i * ∏ j ∈ Finset.univ.erase i, a j ≤ ∏ i, (b i + a i)
+P12S.large_size {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) (hn : 5 ≤ n) :
+  U ≤ 1 / 32 ∧
+    h ≤ 35 / 1000 ∧
+      x ≤ 16 / 1000 ∧
+        (↑n - 1) * U ≤ 4 / 32 ∧
+          (↑n + 1) * ↑n * h ≤ 30 * 35 / 1000 ∧
+            (↑n + 1) * h ≤ 6 * 35 / 1000 ∧ (↑n + 1) * ↑n * x ≤ 30 * 16 / 1000 ∧ ↑n * x ≤ 5 * 16 / 1000
+P12S.leaves_edges.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] (G : P12S.Graph α) {n : ℕ}
+  [Fintype α] [DecidableEq α] (i : ι) (u v : α → ℝ) (size : Fintype.card ι = n + 2) :
+  P12S.avg (P12S.special i u v) (P12S.countE G (Finset.univ.erase i)) =
+    (↑n + 1) * ↑n / 2 * P12S.mass v * P12S.mass u ^ (n - 1) * P12S.pairs G u u
+P12S.line_power {r k : ℕ} (hk : 2 ≤ k) (hr : r ≤ k) : (2 ^ r - 1) * ↑k ≤ (2 ^ k - 1) * ↑r
+P12S.linear_loss {r n : ℕ} {J : ℝ} (hn : 4 ≤ n) (hr : r ≤ n + 1) (hj : ↑r ≤ J) :
+  P12S.g n - P12S.g n / (↑n + 1) * J ≤ P12S.loss n r
+P12S.local_gap {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) (hx : h ≤ x) :
+  87 / 100 ≤ P12S.ratio n h x ∧ P12S.cost n h U + 8 / 1000 ≤ P12S.ratio n h x
+P12S.loss_nonneg {r n : ℕ} (hr : r ≤ n + 1) : 0 ≤ P12S.loss n r
+P12S.low_degree.{u_1} {α : Type u_1} [Fintype α] (G : P12S.Graph α) {w : α → ℝ} (hw : ∀ (i : α), 0 ≤ w i) (i : α)
+  (hi : P12S.low G w i ≠ 0) : P12S.deg G (P12S.low G w) i ≤ P12S.t
+P12S.low_mass.{u_1} {α : Type u_1} [Fintype α] (G : P12S.Graph α) {w : α → ℝ} (hm : P12S.mass w = 1) :
+  P12S.mass (P12S.low G w) = 1 - P12S.mass (P12S.high G w)
+P12S.low_nonneg.{u_1} {α : Type u_1} [Fintype α] (G : P12S.Graph α) {w : α → ℝ} (hw : ∀ (i : α), 0 ≤ w i) (i : α) :
+  0 ≤ P12S.low G w i
+P12S.low_pos {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) : 0 < 1 - h
+P12S.low_power {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) : 1 ≤ 1461 / 1000 * (1 - h) ^ (n + 1)
+P12S.lower_bound {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) :
+  P12S.g n * P12S.target n x + P12S.edit U T M / 1000 ≤ P12S.g n * P12S.lower n h U T M
+P12S.marked.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [DecidableEq ι] (G : P12S.Graph α) [Fintype ι] [Fintype α]
+  (w : ι → α → ℝ) (s : Finset ι) (f : (ι → α) → ℝ) (v : ℝ)
+  (e : ∀ i ∈ s, ∀ j ∈ s.erase i, (P12S.avg w fun X => f X * P12S.edge G (X i) (X j)) = v) :
+  (P12S.avg w fun X => f X * P12S.countE G s X) = ↑s.card * ↑(s.card - 1) * v / 2
+P12S.marked_pair.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] [Fintype α] [DecidableEq α]
+  (G : P12S.Graph α) (u : α → ℝ) {n : ℕ} (hn : 4 ≤ n) (size : Fintype.card ι = n + 2) (i j : ι)
+  (hij : j ∈ Finset.univ.erase i) :
+  (P12S.avg (fun x => u) fun X => (P12S.countE G Finset.univ X - 1) * P12S.edge G (X i) (X j)) =
+    2 * ↑n * (P12S.wedges G u * P12S.mass u ^ (n - 1)) +
+      ↑n * (↑n - 1) * (P12S.pairs G u u ^ 2 * P12S.mass u ^ (n - 2)) / 2
+P12S.marked_row.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] [Fintype α] [DecidableEq α]
+  (G : P12S.Graph α) (u : α → ℝ) {i j : ι} (ij : j ≠ i) (s : Finset ι) (hi : i ∉ s) (hj : j ∉ s) :
+  (P12S.avg (fun x => u) fun X => P12S.edge G (X i) (X j) * P12S.row G s i X) =
+    ↑s.card * (P12S.wedges G u * P12S.mass u ^ (Fintype.card ι - 3))
+P12S.mass_erase.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype α] [DecidableEq ι] (w : ι → α → ℝ) [DecidableEq α]
+  (i : ι) (x : α) (s : Finset ι) (hi : i ∈ s) : ∏ j ∈ s, P12S.mass (P12S.pin w i x j) = ∏ j ∈ s.erase i, P12S.mass (w j)
+P12S.maximizing {b x : ℝ} (hb : 0 < b) (hu : b ≤ 1) (hx : 0 ≤ x) (hh : x ≤ 1 / 2) (h : b * (1 - x) < 1) :
+  ∃ n,
+    P12S.scaled (n + 1) b x ≤ P12S.scaled n b x ∧
+      (∀ m < n, P12S.scaled m b x < P12S.scaled (m + 1) b x) ∧ ∀ m > n, P12S.scaled (m + 1) b x < P12S.scaled m b x
+P12S.missing_degree.{u_1} {α : Type u_1} [Fintype α] (G : P12S.Graph α) {w : α → ℝ} (hw : ∀ (i : α), 0 ≤ w i)
+  (hm : P12S.mass w = 1) (i : α) (hi : P12S.high G w i ≠ 0) :
+  P12S.mass (P12S.low G w) - P12S.deg G (P12S.low G w) i ≤ 53 / 100
+P12S.missing_star {n : ℕ} {l d : ℝ} (hn : 4 ≤ n) (hl : 927 / 1000 ≤ l) (hd : d ≤ l) (hm : l - d ≤ 53 / 100) :
+  147 / 100 * P12S.g n * l ^ n * (l - d) ≤ l ^ (n + 1) - ((l + d) / 2) ^ (n + 1)
+P12S.mixed.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] [Fintype α] [DecidableEq α]
+  (G : P12S.Graph α) {n : ℕ} (i : ι) (u v : α → ℝ) (hu : ∀ (x : α), 0 ≤ u x) (hv : ∀ (x : α), 0 ≤ v x)
+  (hl : 927 / 1000 ≤ P12S.mass u) (hd : ∀ (x : α), v x ≠ 0 → P12S.mass u - P12S.deg G u x ≤ 53 / 100) (hn : 4 ≤ n)
+  (size : Fintype.card ι = n + 2) {f : (ι → α) → ℝ} (H : P12S.Envelope G n f) :
+  147 / 100 * P12S.g n * P12S.mass u ^ n * (P12S.mass v * P12S.mass u - P12S.pairs G v u) -
+      (↑n + 1) * ↑n / 4 * P12S.mass v * P12S.mass u ^ (n - 1) * P12S.pairs G u u ≤
+    P12S.avg (P12S.special i u v) f
+P12S.near_star {r d n : ℕ} {J : ℝ} (hr : r ≤ n + 1) (hj : ↑r ≤ ↑d + J) (hp : 0 ≤ J) :
+  1 - 2 ^ d / 2 ^ (n + 1) - J / 2 ≤ P12S.loss n r
+P12S.p16 {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) : 2 * x * (1 - x) ≤ 1 / 16
+P12S.pairs_nonneg.{u_1} {α : Type u_1} (G : P12S.Graph α) [Fintype α] {u v : α → ℝ} (hu : ∀ (x : α), 0 ≤ u x)
+  (hv : ∀ (x : α), 0 ≤ v x) : 0 ≤ P12S.pairs G u v
+P12S.pairs_sym.{u_1} {α : Type u_1} (G : P12S.Graph α) [Fintype α] (u v : α → ℝ) : P12S.pairs G u v = P12S.pairs G v u
+P12S.pin_at.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype α] [DecidableEq ι] (w : ι → α → ℝ) [DecidableEq α] (i : ι)
+  (x : α) : P12S.mass (P12S.pin w i x i) = 1
+P12S.pin_ne.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [DecidableEq ι] (w : ι → α → ℝ) [DecidableEq α] {i j : ι} (x : α)
+  (h : j ≠ i) : P12S.pin w i x j = w j
+P12S.pinned_frame.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] [Fintype α] [DecidableEq α]
+  (G : P12S.Graph α) {n : ℕ} (i : ι) (u v : α → ℝ) (x : α) (size : Fintype.card ι = n + 2) :
+  (P12S.avg (P12S.pin (P12S.special i u v) i x) fun X => ∏ j, P12S.frame G i x j (X j)) =
+    ((P12S.mass u + P12S.deg G u x) / 2) ^ (n + 1)
+P12S.positions_two.{u_1} {ι : Type u_1} [DecidableEq ι] [Fintype ι] {i j : ι} (hj : j ∈ Finset.univ.erase i) :
+  ((Finset.univ.erase j).erase i).card = Fintype.card ι - 2
+P12S.power_big {n : ℕ} (hn : 4 ≤ n) : 1 < 2 ^ (n + 1)
+P12S.previous {X Y : ℝ} {n : ℕ} (hx : 0 ≤ X) (hy : 0 < Y) (hxy : X ≤ Y) (hs : X + Y ≤ 1)
+  (h : P12S.test (n + 1) X Y ≤ P12S.test (n + 2) X Y) : P12S.test n X Y < P12S.test (n + 1) X Y
+P12S.pure_high.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [LinearOrder ι] [Fintype α] [DecidableEq α]
+  (G : P12S.Graph α) {n : ℕ} {f : (ι → α) → ℝ} (u : α → ℝ) (hu : ∀ (x : α), 0 ≤ u x) (hn : 4 ≤ n)
+  (size : Fintype.card ι = n + 2) (H : P12S.Envelope G n f) :
+  P12S.g n * (P12S.mass u ^ (n + 2) - (↑n + 2) / 2 * P12S.mass u ^ n * P12S.pairs G u u) ≤ P12S.avg (fun x => u) f
+P12S.pure_low.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [LinearOrder ι] [Fintype α] [DecidableEq α]
+  (G : P12S.Graph α) {n : ℕ} {f : (ι → α) → ℝ} (u : α → ℝ) (hu : ∀ (x : α), 0 ≤ u x)
+  (hd : ∀ (x : α), u x ≠ 0 → P12S.deg G u x ≤ P12S.t) {h : ℝ} (hm : P12S.mass u = 1 - h) (hl : 0 < 1 - h) (hn : 4 ≤ n)
+  (size : Fintype.card ι = n + 2) (H : P12S.Envelope G n f) :
+  P12S.g n * ((1 - h) ^ (n + 2) - (↑n + 2) / 2 * (1 - h) ^ n * P12S.pairs G u u * P12S.eta n h (P12S.pairs G u u)) ≤
+    P12S.avg (fun x => u) f
+P12S.quadratic_loss {r n : ℕ} {J : ℝ} (hn : 4 ≤ n) (hr : r ≤ n + 1) (hj : ↑r ≤ J) (hJ : J = 0 ∨ 1 ≤ J) :
+  P12S.g n - 1 / 2 ^ (n + 1) * J - P12S.bend (n + 1) / 2 ^ (n + 1) * ((J - 1) * J) ≤ P12S.loss n r
+P12S.ratio_four {h x U T M : ℝ} (w : P12S.Budget 4 h x U T M) : 876 / 1000 * (1 + 5 * h + 14 * h ^ 2) ≤ P12S.ratio 4 h x
+P12S.ratio_later {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) (hn : 5 ≤ n) : 91 / 100 ≤ P12S.ratio n h x
+P12S.ratio_upper {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) : P12S.ratio n h x ≤ 1461 / 1000
+P12S.raw_second {n : ℕ} {l U W : ℝ} (hn : 4 ≤ n) (hl : 0 < l) (hw : 2 * W ≤ P12S.t * U + U ^ 2 / P12S.t) :
+  2 * ↑n * W * l ^ (n - 1) + ↑n * (↑n - 1) / 2 * U ^ 2 * l ^ (n - 2) ≤ ↑n * l ^ n * U * P12S.beta n l U
+P12S.rise {X Y : ℝ} {n : ℕ} (hx : 0 ≤ X) (hy : 0 < Y) (hxy : X ≤ Y) (h : P12S.test n X Y ≤ P12S.test (n + 1) X Y) :
+  P12S.step n ≤ (P12S.step n + 1) * Y
+P12S.row_delete.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [DecidableEq ι] (G : P12S.Graph α) {s : Finset ι} {i j : ι}
+  (hj : j ∈ s) (X : ι → α) : P12S.row G s i X = P12S.row G (s.erase j) i X + P12S.edge G (X i) (X j)
+P12S.scale_gain {n : ℕ} (hn : 4 ≤ n) (l U h : ℝ) (he : l = 1 - h) :
+  1 / 2 ^ (n + 1) * ((↑n + 2) * (↑n + 1) / 2 * l ^ n * U) +
+      P12S.bend (n + 1) / 2 ^ (n + 1) * ((↑n + 2) * (↑n + 1) / 2 * (↑n * l ^ n * U * P12S.beta n l U)) =
+    P12S.g n * ((↑n + 2) / 2 * l ^ n * U * P12S.eta n h U)
+P12S.scale_one {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) : 1 ≤ P12S.g n * ((↑n + 2) * (1 - h) ^ n)
+P12S.second_moment.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] [Fintype α] [DecidableEq α]
+  (G : P12S.Graph α) (u : α → ℝ) {n : ℕ} (hn : 4 ≤ n) (size : Fintype.card ι = n + 2) :
+  (P12S.avg (fun x => u) fun X => (P12S.countE G Finset.univ X - 1) * P12S.countE G Finset.univ X) =
+    (↑n + 2) * (↑n + 1) / 2 *
+      (2 * ↑n * P12S.wedges G u * P12S.mass u ^ (n - 1) +
+        ↑n * (↑n - 1) / 2 * P12S.pairs G u u ^ 2 * P12S.mass u ^ (n - 2))
+P12S.sign_bound.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] (S : Finset (ι × ι)) {n : ℕ}
+  (size : Fintype.card ι = n + 2) : P12S.loss n (min S.card (n + 1)) ≤ P12S.signLoss S
+P12S.sign_cut_bound.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [LinearOrder ι] [Fintype α] [DecidableEq α]
+  {n : ℕ} {x : ℝ} (G : P12S.Graph α) (w : α → ℝ) (hw : ∀ (i : α), 0 ≤ w i) (hm : P12S.mass w = 1) (hn : 4 ≤ n)
+  (size : Fintype.card ι = n + 2) (x0 : 0 ≤ x) (xh : x ≤ 1 / 2) (hp : P12S.pairs G w w = 2 * x * (1 - x))
+  (small : P12S.pairs G w w * 2 ^ n ≤ 1) :
+  P12S.g n * P12S.target n x + P12S.distance G w / 1000 ≤ P12S.avg (fun x => w) (P12S.ambiguity G)
+P12S.signature_count.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] (S : Finset (ι × ι)) :
+  2 ^ Fintype.card ι ≤ 2 ^ S.card * Fintype.card (P12S.labels S)
+P12S.split_coord.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [Fintype α] [DecidableEq ι] (w : ι → α → ℝ)
+  [DecidableEq α] (i : ι) (V : α → (ι → α) → ℝ) :
+  (P12S.avg w fun X => V (X i) X) = ∑ x, w i x * P12S.avg (P12S.pin w i x) (V x)
+P12S.star {z : ℝ} (z0 : 0 ≤ z) (hz : z ≤ 530 / 927) {n : ℕ} (hn : 4 ≤ n) :
+  147 / 100 * z * P12S.g n ≤ 1 - (1 - z / 2) ^ (n + 1)
+P12S.star_average.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] [Fintype α] [DecidableEq α]
+  (G : P12S.Graph α) {n : ℕ} (i : ι) (u v : α → ℝ) (size : Fintype.card ι = n + 2) :
+  (P12S.avg (P12S.special i u v) fun X => 1 - P12S.starValue G i X) =
+    ∑ x, v x * (P12S.mass u ^ (n + 1) - ((P12S.mass u + P12S.deg G u x) / 2) ^ (n + 1))
+P12S.star_charge.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] (G : P12S.Graph α) {n : ℕ}
+  {f : (ι → α) → ℝ} (i : ι) (size : Fintype.card ι = n + 2) (H : P12S.Envelope G n f) (X : ι → α) :
+  1 - P12S.starValue G i X - P12S.countE G (Finset.univ.erase i) X / 2 ≤ f X
+P12S.star_five {z : ℝ} (z0 : 0 ≤ z) (hz : z ≤ 530 / 927) : 147 / 100 * z * P12S.g 4 ≤ 1 - (1 - z / 2) ^ 5
+P12S.star_value.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] (G : P12S.Graph α) {n : ℕ} (i : ι)
+  (X : ι → α) (size : Fintype.card ι = n + 2) :
+  ∃ d, ↑d = P12S.row G (Finset.univ.erase i) i X ∧ P12S.starValue G i X = 2 ^ d / 2 ^ (n + 1)
+P12S.step_pos (n : ℕ) : 0 < P12S.step n
+P12S.stops {X Y : ℝ} (hx : 0 ≤ X) (hy : 0 < Y) (hxy : X ≤ Y) (hs : X + Y ≤ 1) (hu : Y < 1) :
+  ∃ n,
+    P12S.test (n + 1) X Y ≤ P12S.test n X Y ∧
+      (∀ m < n, P12S.test m X Y < P12S.test (m + 1) X Y) ∧ ∀ m > n, P12S.test (m + 1) X Y < P12S.test m X Y
+P12S.tangent {b c : ℝ} (hb : 0 ≤ b) (hc : 0 ≤ c) (m : ℕ) : b ^ (m + 1) + (↑m + 1) * b ^ m * (c - b) ≤ c ^ (m + 1)
+P12S.tangent_cut {n : ℕ} {h x U T M : ℝ} (w : P12S.Budget n h x U T M) :
+  P12S.target n x + (↑n + 2) * (1 - h) ^ n * P12S.ratio n h x * ((U + T) / 2 - M) ≤ P12S.target n h
+P12S.test_eq (n : ℕ) (b x : ℝ) : P12S.test n (b * x) (b * (1 - x)) = P12S.scaled n b x
+P12S.test_region {X Y : ℝ} {n : ℕ} (hx : 0 ≤ X) (hy : 0 < Y) (hxy : X ≤ Y) (h : P12S.test n X Y ≤ P12S.test (n + 1) X Y)
+  (x : ℝ) (h0 : 0 ≤ x) (hY : Y ≤ 1 - x) : 2 * x * (1 - x) * 2 ^ (n + 1) < 1
+P12S.tests_card.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] (G : P12S.Graph α) [LinearOrder ι] (X : ι → α) :
+  ↑(P12S.tests G X).card = P12S.countE G Finset.univ X
+P12S.thin {X Y : ℝ} {n : ℕ} (hx : 0 ≤ X) (hy : 0 < Y) (hxy : X ≤ Y) (hs : X + Y ≤ 1)
+  (h : P12S.test n X Y ≤ P12S.test (n + 1) X Y) : P12S.step n * X ≤ Y
+P12S.wedges_bound.{u_1} {α : Type u_1} (G : P12S.Graph α) [Fintype α] (u : α → ℝ) (hu : ∀ (x : α), 0 ≤ u x)
+  (hd : ∀ (x : α), u x ≠ 0 → P12S.deg G u x ≤ P12S.t) :
+  2 * P12S.wedges G u ≤ P12S.t * P12S.pairs G u u + P12S.pairs G u u ^ 2 / P12S.t
+P12S.whole.{u_1} {α : Type u_1} [Fintype α] (G : P12S.Graph α) (w : α → ℝ) :
+  (fun i => P12S.high G w i + P12S.low G w i) = w
+P12S.whole_degree.{u_1} {α : Type u_1} [Fintype α] (G : P12S.Graph α) (w : α → ℝ) (i : α) :
+  P12S.deg G (P12S.high G w) i + P12S.deg G (P12S.low G w) i = P12S.deg G w i
+P12S.whole_pairs.{u_1} {α : Type u_1} [Fintype α] (G : P12S.Graph α) (w : α → ℝ) :
+  P12S.pairs G w w =
+    P12S.pairs G (P12S.low G w) (P12S.low G w) + P12S.pairs G (P12S.high G w) (P12S.high G w) +
+      2 * P12S.pairs G (P12S.high G w) (P12S.low G w)
+P12S.wt_pin.{u_1, u_2} {ι : Type u_1} {α : Type u_2} [Fintype ι] [DecidableEq ι] (w : ι → α → ℝ) [DecidableEq α]
+  (X : ι → α) (i : ι) (x : α) :
+  P12S.wt (P12S.pin w i x) X = (if X i = x then 1 else 0) * ∏ j ∈ Finset.univ.erase i, w j (X j)
+P12X.Dense.U_fraction {m a s : ℕ} (hs : 1 ≤ s) (h : s ≤ m + 2) :
+  P12X.Dense.U m a s = ↑(P12X.Dense.num Nat.choose m a s) / ↑(P12X.Dense.den Nat.choose m s)
+P12X.Dense.bin_eq : P12X.Dense.bin = Nat.choose
+P12X.Dense.den_pos {m s : ℕ} (h : s ≤ m + 2) : 0 < ↑(P12X.Dense.den Nat.choose m s)
+P12X.Dense.finite_check {m a : ℕ} (hm : 6 ≤ m) (hM : m ≤ 128) (hlo : m - 1 ≤ 4 * a) (hhi : 2 * a ≤ m - 2) :
+  P12X.Dense.comparison Nat.choose m a
+P12X.Dense.finite_estimate {m a : ℕ} (hm : 6 ≤ m) (hM : m ≤ 128) (hlo : m - 1 ≤ 4 * a) (hhi : 2 * a ≤ m - 2) :
+  ↑((m + 2).choose 2) * (P12X.Dense.U m a 4 + P12X.Dense.U m a ((m + 3) / 2)) ≤
+    (↑((a + 1).choose 2) + ↑((m - 1 - a).choose 2)) / 2
+P12X.Dense.rows : ((List.range 123).all fun n => P12X.Dense.row (n + 6)) = true
+P12X.Dense.tail_estimate {w : ℝ} (hw : 128 ≤ w) : (287 / 320 + 27 / (8 * w)) / (1 - 2 / w) * (1 + (15 / 16) ^ 62) < 1
+P12X.Four.count_eq (G : P12X.Four.Graph) : P12X.Four.components G = P12X.Four.fastCount G
+P12X.Four.edge_comm (G : P12X.Four.Graph) (x y : P12X.Four.Vertex) : P12X.Four.edge G x y = P12X.Four.edge G y x
+P12X.Four.every (x : P12X.Four.Vertex) : x ∈ P12X.Four.verts
+P12X.Four.four_integer (G : P12X.Four.Graph) :
+  have t := 2 ^ (P12X.Four.components G - 1);
+  t * (42 - 14 * P12X.Four.j G + 7 * P12X.Four.P G + 7 * P12X.Four.R G) ≤ 48 * (t - 1)
+P12X.Four.four_loss (G : P12X.Four.Graph) :
+  1 - ↑(P12X.Four.j G) / 3 + ↑(P12X.Four.P G) / 6 + ↑(P12X.Four.R G) / 6 ≤
+    8 / 7 * (1 - 1 / 2 ^ (P12X.Four.components G - 1))
+P12X.Four.instantiate (f : P12X.Four.Graph → Bool) (h : P12X.Four.allGraphs f) (G : P12X.Four.Graph) : f G = true
+P12X.Four.path_iff (G : P12X.Four.Graph) (x y : P12X.Four.Vertex) :
+  P12X.Four.path G x 3 y = true ↔ P12X.Four.connected G x y
+P12X.Four.represents (e : P12X.Four.Vertex → P12X.Four.Vertex → Bool) (loop : ∀ (x : P12X.Four.Vertex), e x x = false)
+  (sym : ∀ (x y : P12X.Four.Vertex), e x y = e y x) : ∃ G, P12X.Four.edge G = e
+P12X.Four.sound (G : P12X.Four.Graph) (x : P12X.Four.Vertex) {n : ℕ} {y : P12X.Four.Vertex}
+  (h : P12X.Four.path G x n y = true) : P12X.Four.connected G x y
+P12X.Four.stability : P12X.Four.allGraphs P12X.Four.stable
+P12X.Four.verified : P12X.Four.allGraphs P12X.Four.check
+P12Joint.Rule.same_history.{u_1, u_2, u_3, u_4} {Ω : Type u_1} {X : Type u_2} {Q : Type u_3} {Y : Type u_4}
+  (R : P12Joint.Rule Ω X Q Y) {D A : X} {G : Set Q} {T : ℕ} {ω : Ω} (agree : ∀ q ∈ G, R.reply A q = R.reply D q)
+  (h : ω ∈ R.stays D G T) : R.history A ω T = R.history D ω T
+P12Joint.Rule.unique_on_match.{u_1, u_2, u_3, u_4} {Ω : Type u_1} {X : Type u_2} {Q : Type u_3} {Y : Type u_4}
+  (R : P12Joint.Rule Ω X Q Y) {D A B : X} {G : Set Q} {T : ℕ} {ω : Ω} (ha : ∀ q ∈ G, R.reply A q = R.reply D q)
+  (hb : ∀ q ∈ G, R.reply B q = R.reply D q) (h : ω ∈ R.stays D G T) (sa : ω ∈ R.exactOn T A) (sb : ω ∈ R.exactOn T B) :
+  A = B
+P12Joint.shared_mass.{u_1, u_5} {Ω : Type u_1} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure μ] {ι : Type u_5} [Fintype ι] (E : Set Ω) (S : ι → Set Ω) (γ : ℝ)
+  (he : MeasurableSet E) (hs : ∀ (i : ι), MeasurableSet (S i)) (cover : ∀ (i : ι), γ ≤ μ.real (S i))
+  (unique : ∀ (i j : ι), ∀ ω ∈ E, ω ∈ S i → ω ∈ S j → i = j) : ↑(Fintype.card ι) * (γ - (1 - μ.real E)) ≤ μ.real E
+P12Joint.completion_bound.{u_1, u_2, u_3, u_4, u_5} {Ω : Type u_1} {X : Type u_2} {Q : Type u_3} {Y : Type u_4}
+  [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ] {ι : Type u_5} [Fintype ι]
+  (R : P12Joint.Rule Ω X Q Y) (D : X) (G : Set Q) (T : ℕ) (γ : ℝ) (A : ι → X) (inj : Function.Injective A)
+  (agree : ∀ (i : ι), ∀ q ∈ G, R.reply (A i) q = R.reply D q) (he : MeasurableSet (R.stays D G T))
+  (hs : ∀ (i : ι), MeasurableSet (R.exactOn T (A i))) (cover : ∀ (i : ι), γ ≤ μ.real (R.exactOn T (A i))) :
+  ↑(Fintype.card ι) * (γ - (1 - μ.real (R.stays D G T))) ≤ μ.real (R.stays D G T)
+P12Joint.sign_bound.{u_1, u_2, u_3, u_4} {Ω : Type u_1} {X : Type u_2} {Q : Type u_3} {Y : Type u_4} [MeasurableSpace Ω]
+  (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ] {d : ℕ} (hd : d ≠ 0) (R : P12Joint.Rule Ω X Q Y)
+  (D : X) (G : Set Q) (T : ℕ) (γ : ℝ) (A : (Fin d → Bool) → X) (inj : Function.Injective A)
+  (agree : ∀ (i : Fin d → Bool), ∀ q ∈ G, R.reply (A i) q = R.reply D q) (he : MeasurableSet (R.stays D G T))
+  (hs : ∀ (i : Fin d → Bool), MeasurableSet (R.exactOn T (A i)))
+  (cover : ∀ (i : Fin d → Bool), γ ≤ μ.real (R.exactOn T (A i))) :
+  μ.real (R.stays D G T) ≤ min 1 ((1 - γ) / (1 - 1 / 2 ^ d))
+P12Joint.phase_bound.{u_1, u_2, u_3, u_4} {Ω : Type u_1} {X : Type u_2} {Q : Type u_3} {Y : Type u_4}
+  [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ] (R : P12Joint.Rule Ω X Q Y)
+  (D : X) (G : Set Q) (T : ℕ) (γ : ℝ) (A : ℕ → X) (inj : Function.Injective A)
+  (agree : ∀ (i : ℕ), ∀ q ∈ G, R.reply (A i) q = R.reply D q) (he : MeasurableSet (R.stays D G T))
+  (hs : ∀ (i : ℕ), MeasurableSet (R.exactOn T (A i))) (cover : ∀ (i : ℕ), γ ≤ μ.real (R.exactOn T (A i))) :
+  μ.real (R.stays D G T) ≤ 1 - γ
+P12Joint.free_coordinates.{u_5, u_6} {V : Type u_5} {K : Type u_6} [Fintype V] [Field K] (A : Matrix V V K) {r : ℕ}
+  (hr : A.rank ≤ r) (hd : ∀ (i : V), A i i ≠ 0) :
+  ∃ f, ∀ (i : Fin (Fintype.card V - r)), ∃ j ∉ Set.range ⇑f, A (f i) j ≠ 0
+P12Joint.twist_apply.{u_5, u_6} {V : Type u_5} {K : Type u_6} [Fintype V] [Field K] [DecidableEq V] [StarRing K] {d : ℕ}
+  (A : Matrix V V K) (f : Fin d ↪ V) (z : Fin d → K) (i j : V) :
+  P12Joint.twist A f z i j =
+    star (Function.extend (⇑f) z (fun x => 1) i) * A i j * Function.extend (⇑f) z (fun x => 1) j
+P12Joint.twist_injective.{u_5, u_6} {V : Type u_5} {K : Type u_6} [Fintype V] [Field K] [DecidableEq V] [StarRing K]
+  {d : ℕ} (A : Matrix V V K) (f : Fin d ↪ V) (anchor : ∀ (i : Fin d), ∃ j ∉ Set.range ⇑f, A (f i) j ≠ 0) :
+  Function.Injective (P12Joint.twist A f)
+P12Joint.twist_matches.{u_5, u_6} {V : Type u_5} {K : Type u_6} [Fintype V] [Field K] [DecidableEq V] [StarRing K]
+  {d : ℕ} [PartialOrder K] (A : Matrix V V K) {r : ℕ} (ha : A.PosSemidef) (hr : A.rank ≤ r) (f : Fin d ↪ V)
+  (z : Fin d → K) (hz : ∀ (i : Fin d), star (z i) * z i = 1) : P12Joint.Matches A (P12Joint.twist A f z) r
+P12Joint.phase_den (n : ℕ) : ↑n - Complex.I ≠ 0
+P12Joint.phase_unit (n : ℕ) : star (P12Joint.phase n) * P12Joint.phase n = 1
+P12Joint.phase_injective : Function.Injective P12Joint.phase
+P12Joint.Design.replies.{u_1, u_3, u_4, u_5, u_6} {Ω : Type u_1} {Q : Type u_3} {Y : Type u_4} {V : Type u_5}
+  {K : Type u_6} [DecidableEq V] [Field K] [StarRing K] [PartialOrder K] (P : P12Joint.Design Ω V K Q Y)
+  {G : V → V → Prop} {A B : Matrix V V K} {d : V → K} {r : ℕ} (hd : ∀ (i : V), A i i = d i)
+  (hg : ∀ (i j : V), G i j → A i j = 0) (h : P12Joint.Matches A B r) (q : Q) :
+  q ∈ P.allowed G → P.reply B q = P.reply (Matrix.diagonal d) q
+P12Joint.Design.covers.matched.{u_1, u_3, u_4, u_5, u_6} {Ω : Type u_1} {Q : Type u_3} {Y : Type u_4}
+  [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω) {V : Type u_5} {K : Type u_6} [Field K] [StarRing K]
+  [PartialOrder K] {P : P12Joint.Design Ω V K Q Y} {d : V → K} {r T : ℕ} {γ : ℝ}
+  (cov : P12Joint.Design.covers μ P d r T γ) {A B : Matrix V V K} (hd : ∀ (i : V), A i i = d i)
+  (h : P12Joint.Matches A B r) : MeasurableSet (P.exactOn T B) ∧ γ ≤ μ.real (P.exactOn T B)
+P12Joint.zero_observations_real.{u_1, u_3, u_4, u_5} {Ω : Type u_1} {Q : Type u_3} {Y : Type u_4} [MeasurableSpace Ω]
+  (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ] {V : Type u_5} [Fintype V] [DecidableEq V]
+  (P : P12Joint.Design Ω V ℝ Q Y) (G : V → V → Prop) (d : V → ℝ) (r T : ℕ) (γ : ℝ) (hr : r < Fintype.card V)
+  (hd : ∀ (i : V), d i ≠ 0) (cov : P12Joint.Design.covers μ P d r T γ) (he : MeasurableSet (P.zeroEvent G d T))
+  (A : Matrix V V ℝ) (ha : A.PosSemidef) (rank : A.rank ≤ r) (diag : ∀ (i : V), A i i = d i)
+  (hg : ∀ (i j : V), G i j → A i j = 0) :
+  μ.real (P.zeroEvent G d T) ≤ min 1 ((1 - γ) / (1 - 1 / 2 ^ (Fintype.card V - r)))
+P12Joint.zero_observations_complex.{u_1, u_3, u_4, u_5} {Ω : Type u_1} {Q : Type u_3} {Y : Type u_4} [MeasurableSpace Ω]
+  (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ] {V : Type u_5} [Fintype V] [DecidableEq V]
+  (P : P12Joint.Design Ω V ℂ Q Y) (G : V → V → Prop) (d : V → ℂ) (r T : ℕ) (γ : ℝ) (hr : r < Fintype.card V)
+  (hd : ∀ (i : V), d i ≠ 0) (cov : P12Joint.Design.covers μ P d r T γ) (he : MeasurableSet (P.zeroEvent G d T))
+  (A : Matrix V V ℂ) (ha : A.PosSemidef) (rank : A.rank ≤ r) (diag : ∀ (i : V), A i i = d i)
+  (hg : ∀ (i j : V), G i j → A i j = 0) : μ.real (P.zeroEvent G d T) ≤ 1 - γ
+P12Joint.weight_nonneg.{u_1} {I : Type u_1} [Fintype I] {p : ℝ} (lo : 0 ≤ p) (hi : p ≤ 1) (x : Option I) :
+  0 ≤ P12Joint.weight p x
+P12Joint.lottery_singleton.{u_1} {I : Type u_1} [Fintype I] [MeasurableSpace (Option I)]
+  [MeasurableSingletonClass (Option I)] {p : ℝ} (lo : 0 ≤ p) (hi : p ≤ 1) (x : Option I) :
+  (P12Joint.lottery p).real {x} = P12Joint.weight p x
+P12Joint.lottery_probability.{u_1} {I : Type u_1} [Fintype I] [MeasurableSpace (Option I)]
+  [MeasurableSingletonClass (Option I)] {p : ℝ} [Nonempty I] (lo : 0 ≤ p) (hi : p ≤ 1) :
+  MeasureTheory.IsProbabilityMeasure (P12Joint.lottery p)
+P12Joint.batch_success.{u_1, u_2, u_3} {V : Type u_1} {K : Type u_2} {I : Type u_3} [Field K] (G : V → V → Prop) (r : ℕ)
+  (guess : I → Option (Matrix V V K)) {B : Matrix V V K} (hr : B.rank ≤ r) (ω : Option I)
+  (ok : ω = none ∨ ¬P12Joint.Clean G B ∨ ω.bind guess = some B) : ω ∈ (P12Joint.batch G r guess).exactOn 2 B
+P12Joint.batch_zero_mass.{u_1, u_2, u_3} {V : Type u_1} {K : Type u_2} {I : Type u_3} [Field K] (G : V → V → Prop)
+  (r : ℕ) (guess : I → Option (Matrix V V K)) [DecidableEq V] [Fintype I] [Nonempty I] [MeasurableSpace (Option I)]
+  [MeasurableSingletonClass (Option I)] (d : V → K) (loop : ∀ (i : V), ¬G i i) (gap : ∃ i j, i ≠ j ∧ ¬G i j) {p : ℝ}
+  (lo : 0 ≤ p) (hi : p ≤ 1) : (P12Joint.lottery p).real ((P12Joint.batch G r guess).zeroEvent G d 2) = p
+P12Joint.batch_coverage.{u_1, u_2, u_3} {V : Type u_1} {K : Type u_2} {I : Type u_3} [Field K] (G : V → V → Prop)
+  (r : ℕ) (guess : I → Option (Matrix V V K)) [Fintype I] [Nonempty I] [MeasurableSpace (Option I)]
+  [MeasurableSingletonClass (Option I)] [StarRing K] [PartialOrder K] (d : V → K) (γ : ℝ) {p : ℝ} (lo : 0 ≤ p)
+  (hi : p ≤ 1) (hg : γ ≤ 1)
+  (condition :
+    ∀ (B : Matrix V V K),
+      B.PosSemidef →
+        B.rank ≤ r →
+          (∀ (i : V), B i i = d i) →
+            P12Joint.Clean G B → γ ≤ 1 - p ∨ γ ≤ 1 - p + p / ↑(Fintype.card I) ∧ ∃ i, guess i = some B) :
+  P12Joint.Design.covers (P12Joint.lottery p) (P12Joint.batch G r guess) d r 2 γ
+P12Joint.missing_pair.{u_1, u_2} {A : Type u_1} {F : Type u_2} [Nonempty F] (g : F → A) :
+  ∃ i j, i ≠ j ∧ ¬P12Joint.cross g i j
+P12Joint.partition_completion.{u_1, u_2, u_3} {A : Type u_1} {F : Type u_2} [Fintype A] [Fintype F] {K : Type u_3}
+  [Field K] [StarRing K] [PartialOrder K] [StarOrderedRing K] (g : F → A) (d z : A ⊕ F → K)
+  (unit : ∀ (i : A ⊕ F), star (z i) * z i = d i) :
+  ∃ B, B.PosSemidef ∧ B.rank ≤ Fintype.card A ∧ (∀ (i : A ⊕ F), B i i = d i) ∧ P12Joint.Clean (P12Joint.cross g) B
+P12Joint.anchor_span.{u_1, u_2} {A : Type u_1} {F : Type u_2} [Fintype A] [Fintype F] (g : F → A)
+  (B : Matrix (A ⊕ F) (A ⊕ F) ℝ) (diag : ∀ (i : A ⊕ F), B i i ≠ 0) (clean : P12Joint.Clean (P12Joint.cross g) B)
+  (rank : B.rank ≤ Fintype.card A) : Submodule.span ℝ (Set.range (B.col ∘ Sum.inl)) = Submodule.span ℝ (Set.range B.col)
+P12Joint.anchor_relation.{u_1, u_2} {A : Type u_1} {F : Type u_2} [Fintype A] [Fintype F] (g : F → A)
+  (B : Matrix (A ⊕ F) (A ⊕ F) ℝ) (diag : ∀ (i : A ⊕ F), B i i ≠ 0) (clean : P12Joint.Clean (P12Joint.cross g) B)
+  (rank : B.rank ≤ Fintype.card A) (i j : A ⊕ F) :
+  B i j * B (Sum.inl (P12Joint.part g i)) (Sum.inl (P12Joint.part g i)) =
+    B (Sum.inl (P12Joint.part g i)) j * B i (Sum.inl (P12Joint.part g i))
+P12Joint.signCode_injective.{u_1, u_2} {A : Type u_1} {F : Type u_2} [Fintype A] [Fintype F] (g : F → A) (d : A ⊕ F → ℝ)
+  (hd : ∀ (i : A ⊕ F), d i ≠ 0) : Set.InjOn (P12Joint.signCode g) (P12Joint.feasible g d)
+P12Joint.signGuess_correct.{u_1, u_2} {A : Type u_1} {F : Type u_2} [Fintype A] [Fintype F] (g : F → A)
+  (B : Matrix (A ⊕ F) (A ⊕ F) ℝ) (d : A ⊕ F → ℝ) (hd : ∀ (i : A ⊕ F), d i ≠ 0) (h : B ∈ P12Joint.feasible g d) :
+  P12Joint.signGuess g d (P12Joint.signCode g B) = some B
+P12Joint.sharp_real.{u_1, u_2} {A : Type u_1} {F : Type u_2} [Fintype A] [Fintype F] [Nonempty F] [DecidableEq A]
+  [DecidableEq F] (g : F → A) (d : A ⊕ F → ℝ) (hd : ∀ (i : A ⊕ F), 0 < d i) (γ : ℝ) (hg : γ ≤ 1) :
+  have p := min 1 ((1 - γ) / (1 - 1 / 2 ^ Fintype.card F));
+  P12Joint.Attains (P12Joint.cross g) (Fintype.card A) d γ p (P12Joint.lottery p)
+    (P12Joint.batch (P12Joint.cross g) (Fintype.card A) (P12Joint.signGuess g d))
+P12Joint.sharp_complex.{u_1, u_2} {A : Type u_1} {F : Type u_2} [Fintype A] [Fintype F] [Nonempty F] [DecidableEq A]
+  [DecidableEq F] (g : F → A) (d : A ⊕ F → ℝ) (hd : ∀ (i : A ⊕ F), 0 < d i) (γ : ℝ) (h0 : 0 ≤ γ) (h1 : γ ≤ 1) :
+  P12Joint.Attains (P12Joint.cross g) (Fintype.card A) (fun i => ↑(d i)) γ (1 - γ) (P12Joint.lottery (1 - γ))
+    (P12Joint.batch (P12Joint.cross g) (Fintype.card A) fun x => none)
+'P12F.bit_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.bit_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.canonical_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.complete_tuple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.contribution_row' depends on axioms: [propext, Classical.choice]
+'P12F.correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.count_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.density_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.density_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.density_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.disjoint_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.edge_comm' depends on axioms: [propext, Classical.choice]
+'P12F.edge_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.every' depends on axioms: [propext]
+'P12F.fiber_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.finite_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.five_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.five_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.five_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.fixed_ab' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.induced_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.instantiate' does not depend on any axioms
+'P12F.lost_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.mean_P' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.mean_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.mean_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.mean_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.mean_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.mean_j' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.mean_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.mean_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.mean_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.mean_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.mem_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.mem_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.noncut_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.ordered_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.pair_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.pair_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.pair_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.pair_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.pairs_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.pairs_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.path_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.pen_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.pen_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.reindex_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.represents' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.rest_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.row_induced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.row_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.row_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.safe_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.safe_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.samples_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.send_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.send_fixes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.send_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.stability' depends on axioms: [propext, Classical.choice]
+'P12F.sum_ab' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.swap_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.swapped_cd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.switched_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.tight_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12F.verified' depends on axioms: [propext, Classical.choice]
+'P12S.a_later' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.a_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.active' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.active_test_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.actual_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.at_least_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.at_least_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.average_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.avg_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.avg_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.avg_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.avg_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.avg_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.avg_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.avg_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.avg_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.avg_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.avg_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.avg_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.avg_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.avg_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.avg_wedge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.bend_increasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.bend_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.bend_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.bent_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.bernoulli' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.bound_h' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.bound_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.bounded_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.combine_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.compare_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.compare_sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.cost_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.cost_four_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.cost_later' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.cost_later_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.cost_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.cost_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.count_delete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.count_delete_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.count_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.count_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.cut_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.deg_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.deg_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.denom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.edge_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.edge_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.edge_sym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.edge_zero_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.edit_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.envelope_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.exists_stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.expand_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.factor_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.falls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.frame_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.g_after' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.g_before' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.g_later' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.g_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.g_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.g_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.g_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.high_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.high_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.high_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.keep_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.keep_terms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.large_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.leaves_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.line_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.linear_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.local_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.loss_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.low_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.low_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.low_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.low_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.low_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.marked_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.marked_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.mass_erase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.maximizing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.missing_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.missing_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.near_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.p16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.pairs_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.pairs_sym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.pin_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.pin_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.pinned_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.positions_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.power_big' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.previous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.pure_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.pure_low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.quadratic_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.ratio_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.ratio_later' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.ratio_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.raw_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.rise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.row_delete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.scale_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.scale_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.second_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.sign_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.sign_cut_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.signature_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.split_coord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.star_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.star_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.star_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.star_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.step_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.stops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.tangent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.tangent_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.test_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.test_region' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.tests_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.thin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.wedges_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.whole_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.whole_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12S.wt_pin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12X.Dense.U_fraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12X.Dense.bin_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12X.Dense.den_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12X.Dense.finite_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12X.Dense.finite_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12X.Dense.rows' does not depend on any axioms
+'P12X.Dense.tail_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12X.Four.count_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12X.Four.edge_comm' depends on axioms: [propext, Classical.choice]
+'P12X.Four.every' depends on axioms: [propext]
+'P12X.Four.four_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12X.Four.four_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12X.Four.instantiate' does not depend on any axioms
+'P12X.Four.path_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12X.Four.represents' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12X.Four.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12X.Four.stability' depends on axioms: [propext, Classical.choice]
+'P12X.Four.verified' depends on axioms: [propext, Classical.choice]
+'P12Joint.Rule.same_history' depends on axioms: [propext]
+'P12Joint.Rule.unique_on_match' depends on axioms: [propext]
+'P12Joint.shared_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.completion_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.sign_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.phase_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.free_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.twist_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.twist_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.twist_matches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.phase_den' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.phase_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.phase_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.Design.replies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.Design.covers.matched' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.zero_observations_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.zero_observations_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.weight_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.lottery_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.lottery_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.batch_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.batch_zero_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.batch_coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.missing_pair' does not depend on any axioms
+'P12Joint.partition_completion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.anchor_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.anchor_relation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.signCode_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.signGuess_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.sharp_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P12Joint.sharp_complex' depends on axioms: [propext, Classical.choice, Quot.sound]

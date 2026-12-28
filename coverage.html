@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing columns in advance | David LaPierre</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#193748;font:16px/1.48 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1060px;margin:auto;padding:30px 28px 50px}header{border-top:3px solid #00675d;padding-top:15px}small,.eyebrow{letter-spacing:.09em;font-size:12px;font-weight:700;text-transform:uppercase;color:#00675d}
+h1{font:600 clamp(28px,4.1vw,41px)/1.22 Georgia,serif;margin:9px 0 10px;color:#143a54;letter-spacing:-.6px}h2{font-size:18px;color:#163b55;margin:0 0 12px}p{margin:4px 0 14px}.intro{max-width:850px}
+#controls{display:grid;grid-template-columns:1fr 1fr 2fr;gap:24px;margin:20px 0 10px}label{font-size:14px;font-weight:600;display:flex;gap:7px;justify-content:space-between;align-items:baseline}input{accent-color:#00675d;width:100%;margin:10px 0 0}output{font-size:18px;line-height:1.2;color:#00675d;font-weight:700}button{font:600 14px "Segoe UI",sans-serif;color:#16495c;cursor:pointer;border:1px solid #a9c6c5;border-radius:5px;padding:7px 12px;background:white}button:hover{background:#e2f3ef}button:disabled{opacity:.46;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #ad6013;outline-offset:3px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:19px}
+.results{display:grid;grid-template-columns:1fr 1.03fr .95fr;background:#153b53;color:white;padding:17px 24px;gap:8px;border-radius:10px 10px 0 0}.results b{display:block;font:600 clamp(24px,3vw,34px)/1.4 Georgia,serif;letter-spacing:-.4px;overflow-wrap:anywhere}.results span{font-size:13px;color:#d6efeb}
+.panel{background:white;padding:21px 24px;border:1px solid #cfdddf;border-top:none;border-radius:0 0 10px 10px}.details{background:#edf7f4;border-left:4px solid #007264;padding:14px 17px;margin:8px 0 17px}.note{color:#496373;font-size:14px;margin-bottom:0}
+svg{display:block;width:100%;height:auto;background:white}svg text{font-family:"Segoe UI",sans-serif;fill:#416071;font-size:13px}svg .strong{fill:#924319;font-weight:700}.below{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin-top:24px}.below section{border-top:2px solid #b5d2ce;padding-top:13px}.math{font:19px Georgia,serif;color:#143a54}.foot{color:#48606d;font-size:13px;margin-top:14px}#post{font-weight:600;color:#913f17}a{color:#00675d}
+@media(max-width:700px){main{padding:18px 14px}#controls{grid-template-columns:1fr 1fr;gap:12px}#controls>div:last-child{grid-column:1/-1}.panel{padding:14px 9px}.results{grid-template-columns:1fr 1fr;padding:13px}.results div:first-child{grid-column:1/-1}.results div:first-child b{font-size:32px}.results span{font-size:12px}.below{grid-template-columns:1fr;gap:10px}.actions{gap:6px}button{padding:8px;font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">Low-rank recovery &nbsp; / &nbsp; Theorem 14</div>
+<h1>What is one more entry worth?</h1>
+<p class="intro">Choose the columns and extra pairs before seeing any replies. The curve gives the best probability of exact recovery that a randomized design can guarantee on <strong>every</strong> complex positive semidefinite matrix of rank at most two, with a known positive diagonal.</p>
+</header>
+<div id="controls">
+<div><label for="n">Matrix order N <output id="nv" for="n"></output></label><input id="n" type="range" value="12" min="5" max="100" step="1"></div>
+<div><label for="k">Columns k <output id="kv" for="k"></output></label><input id="k" type="range" value="2" min="2" max="12" step="1"></div>
+<div><label for="e">Extra entries e <output id="ev" for="e"></output></label><input id="e" type="range" value="8" min="0" max="45" step="1"></div>
+</div>
+<div class="actions">
+<button id="back">One fewer</button><button id="plus">One more</button><button id="jump">At the jump</button><button id="reset">Reset example</button>
+</div>
+<section aria-label="Guarantees" aria-live="polite">
+<div class="results"><div><span>Best guaranteed coverage</span><b id="prob"></b></div><div><span>Exact fraction</span><b id="ratio"></b></div><div><span>Unread pairs</span><b id="miss"></b></div></div>
+<div class="panel">
+<h2>Correct recovery by entry budget</h2>
+<svg id="chart" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Guarantee as a function of the extra entries"></svg>
+<div class="details" id="message"></div>
+<p class="note" id="post"></p>
+</div>
+</section>
+<div class="below">
+<section><h2>Why the jump happens</h2>
+<p>With two columns, both chosen rows can lie on one line while the other rows lie on a perpendicular line. In that case the remaining N − 2 vertices must be connected by observed pairs to fix their relative phases. A spanning tree needs N − 3 entries.</p>
+<p>Below that threshold one extra choice of a hidden two-row class can defeat the decoder. Reaching the threshold removes that loss as well as revealing another pair.</p></section>
+<section><h2>The exact law</h2>
+<p>Let M = N(N − 1)/2 be the number of unordered pairs. Write t for the number left unread after using the columns and extra entries.</p>
+<p class="math">Coverage = 1 − (t + b) / M</p>
+<p>The correction b is one if k = 2 and e &lt; N − 3. In all other cases shown here b is zero. Selecting the second column adaptively instead gives certainty with two columns and no additional entries.</p></section>
+</div>
+<p class="foot">Theorem 14 for N ≥ 5 and k ≥ 2. Each conjugate pair counts once. No further risk constraint is imposed on higher-rank inputs. The curves connect integer budgets. The values come directly from the coverage formula.</p>
+<p style="border-top:1px solid #bbceca;padding-top:13px;margin:22px 0 10px"><a href="design.html" style="color:#00675d;font-weight:600">Explore real designs at any budget and their large-matrix limits →</a></p>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id), C=n=>n*(n-1)/2;
+function law(n,k,e){const total=C(n),t=Math.max(0,C(n-k)-e),b=Number(k===2 && e<n-3);return {total,t,b,good:total-t-b}}
+function draw(){
+ const n=+el('n').value;el('k').max=n;if(+el('k').value>n)el('k').value=n;
+ const k=+el('k').value,m=C(n-k);el('e').max=m;if(+el('e').value>m)el('e').value=m;el('e').disabled=!m;
+ const e=+el('e').value,u=law(n,k,e),M=u.total;
+ for(const a of ['n','k','e'])el(a+'v').value=el(a).value;
+ el('prob').textContent=(100*u.good/M).toFixed(2)+'%';el('ratio').textContent=u.good+' / '+M;el('miss').textContent=u.t;
+ el('back').disabled=e===0;el('plus').disabled=e===m;el('jump').disabled=k!==2||e===n-3;
+ el('message').textContent=e<m?'One more entry increases the guarantee from '+u.good+'/'+M+' to '+law(n,k,e+1).good+'/'+M+'. That adds '+(100*(law(n,k,e+1).good-u.good)/M).toFixed(3)+' percentage points.':'Every pair is observed. The exact recovery guarantee is 100%.';
+ el('post').textContent=k===2?'The jump is from '+(n-4)+' to '+(n-3)+' extra entries. The current correction is '+u.b+'/'+M+'.':'With at least three columns, each new unordered pair adds 1/'+M+' until all pairs are observed.';
+ const svg=el('chart'), w=Math.max(295,svg.clientWidth),h=w<500?245:273,L=52,R=w-17,T=20,B=h-45;
+ const x=j=>m?L+(R-L)*j/m:L,y=g=>B-(B-T)*g/M;
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ function add(tag,attrs,t){const v=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [a,b] of Object.entries(attrs))v.setAttribute(a,b);if(t!==undefined)v.textContent=t;svg.appendChild(v)}
+ svg.replaceChildren();for(let i=0;i<=4;i++){const yy=y(M*i/4);add('line',{x1:L,x2:R,y1:yy,y2:yy,stroke:'#d7e5e7'});add('text',{x:L-9,y:yy+4,'text-anchor':'end'},(25*i)+'%')}
+ const ticks=[...new Set([0,Math.round(m/4),Math.round(m/2),Math.round(3*m/4),m])];for(const t of ticks)add('text',{x:x(t),y:B+18,'text-anchor':'middle'},t);
+ add('text',{x:(L+R)/2,y:B+39,'text-anchor':'middle'},'Extra entries');
+ const a=k===2?[0,n-4,n-3,m]:[0,m];
+ add('polyline',{points:a.map(t=>x(t)+','+y(law(n,k,t).good)).join(' '),fill:'none',stroke:'#00675d','stroke-width':3});
+ if(k===2){const j=n-3;add('line',{x1:x(j),y1:T,x2:x(j),y2:B,stroke:'#994117','stroke-dasharray':'4,4'});add('text',{x:x(j)+6,y:T+14,class:'strong'},'e = '+j);
+ add('line',{x1:x(j-1),x2:x(j),y1:y(law(n,k,j-1).good),y2:y(law(n,k,j).good),stroke:'#994117','stroke-width':5});}
+ add('circle',{cx:x(e),cy:y(u.good),r:6.5,fill:'#123953',stroke:'#fff','stroke-width':2});
+}
+for(const i of ['k','n','e'])el(i).addEventListener('input',draw);
+el('plus').onclick=()=>{el('e').stepUp();draw()};el('back').onclick=()=>{el('e').stepDown();draw()};
+el('jump').onclick=()=>{el('e').value=+el('n').value-3;draw()};
+el('reset').onclick=()=>{el('n').value=12;el('k').value=2;draw();el('e').value=8;draw()};
+window.addEventListener('resize',draw);draw();
+</script>
+</body>
+</html>

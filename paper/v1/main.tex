@@ -1,0 +1,1387 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,booktabs,microtype}
+\usepackage{tikz}
+\usepackage[margin=0.97in,headheight=14pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{163B55}
+\definecolor{sea}{HTML}{00675D}
+\definecolor{rust}{HTML}{993D14}
+\definecolor{pale}{HTML}{EBF4F3}
+\hypersetup{pdftitle={Low-rank recovery with required coverage from column and entry queries},pdfauthor={David LaPierre},pdfsubject={Numerical linear algebra and query complexity},
+ colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea}
+\makeatletter
+\def\ps@articlehead{%
+ \def\@oddhead{\color{ink}\small\itshape Coverage in low-rank recovery\hfil\normalfont\small David LaPierre}%
+ \let\@evenhead\@oddhead
+ \def\@oddfoot{\hfil\small\thepage\hfil}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{articlehead}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\risk}{\mathcal R}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\Prob}{\mathcal P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\mask}{\mathcal M}
+\newcommand{\inputs}{\mathcal S}
+\newcommand{\val}{\mathcal V}
+\title{\vspace{-1.7em}\color{ink}Low-rank recovery with required coverage\\from column and entry queries}
+\author{David LaPierre\\[-2pt]\small ORCID \href{https://orcid.org/0009-0008-7307-922X}{0009-0008-7307-922X}}
+\date{\normalsize 28 December 2026\enspace\textperiodcentered\enspace\href{https://github.com/Hatsuwr/low-rank-query-coverage/releases/tag/v1.0.0}{Code and selected Lean proofs}\enspace\textperiodcentered\enspace\href{https://github.com/Hatsuwr/approximation-and-recovery}{Series overview}}
+\begin{document}
+\maketitle
+\begin{abstract}
+How often can an algorithm recover every low-rank matrix from exact columns and entries while controlling wrong answers at higher ranks? We assume a positive semidefinite matrix of order $N$ with known positive diagonal and allow abstention. With $r-1$ columns and at least one entry we determine the minimum worst risk for prescribed issuance or correct issuance on every input of rank at most $r$. With $k<r$ columns the exact adaptive entry budget for certainty is $\binom{N-k}{2}-\binom{N-r}{2}$. In a joint model we require both certain recovery on all inputs of rank at most $r$ and correct service at rate $\rho$ on the diagonal matrix. For a uniform diagonal, output rank at most $r<N$ and sufficiently small tolerance, joint service at every feasible budget costs exactly $\rho$ times the smallest fraction of unread pairs. We identify the sharp tolerance boundary over both fields. For observations chosen in advance, we give an exact finite game for correct coverage in rank two with $N\ge5$ and $k\ge2$ columns. We solve all complex budgets and give one real design asymptotically optimal in both relative success and relative loss, with exact finite values at complete bipartite budgets.
+\end{abstract}
+
+\section{Correct answers on a family of inputs}
+Suppose a procedure may decline to return a low-rank approximation. A useful specification should state where it must answer. Requiring an answer on a single diagonal input lets a procedure stop at the first unexpected correlation. Requiring service on every low-rank input makes those correlations part of the task. In addition, data from a higher-rank matrix may imitate a low-rank input on the entire observed pattern. We study the joint cost of answering and being wrong in this setting.
+
+\paragraph{Observations and loss.}
+Let $A$ be an $N\times N$ real symmetric or complex Hermitian positive semidefinite matrix. Its diagonal $d$ is known, strictly positive, and sums to one. We may delete zero diagonal coordinates because their rows and columns vanish. A randomized procedure reads up to $k$ full columns and $e$ individual entries, in any order, with exact replies. Each query counts even if its answer is redundant. A column reveals the corresponding row by symmetry. On issuing, the procedure returns a possibly complex matrix $B$ of rank at most $\ell$, with $\ell\ge r$, $1\le r\le N$. No positivity assumption is needed on $B$. Write
+\[
+ \tau_r(A)=\sum_{i>r}\lambda_i^\downarrow(A),\qquad
+ \risk=\sup_{A\succeq0,\,\diag A=d}\Pr\{\text{issue }B,\ 
+       \norm{A-B}_*>(1+\eps)\tau_r(A)\},
+\]
+where $\norm{\cdot}_*$ is nuclear norm and $0\le\eps<\infty$. Equality at the target is success. The adversary chooses the matrix before the random tape. Abstention incurs no loss.
+
+Write $\mathcal L_r$ for the inputs of rank at most $r$. For $0<\rho\le1$ impose one of the following conditions separately on \emph{every} $A\in\mathcal L_r$.
+\begin{description}
+\item[(I)] The probability of issuing is at least $\rho$.
+\item[(C)] The probability of issuing a correct answer is at least $\rho$.
+\end{description}
+Correctness on $\mathcal L_r$ means exact recovery. Let $V_{\rm I},V_{\rm C}$ denote the infima of $\risk$ under the respective requirements, using infinity for infeasibility. Unless stated otherwise, decisions are measurable jointly in the tape and observed replies, with finite query trees and arbitrary private randomness. The number of possible replies at a node need not be finite. The lower bounds allow nonlinear and adaptive decisions, with no computational limit.
+
+\paragraph{Contributions and precedents.}
+Adaptive Nystr\"om reconstruction of a rank-$r$ positive semidefinite matrix by independent columns is established, in particular by Bhargava, Ganti and Nowak \cite[Theorem 3.2]{bgn}. Krishnamurthy and Singh \cite{ks} studied the advantage of adaptive sampling in low-rank completion. Relative phases along a connected graph are the basic synchronization problem \cite{singer}. The differential count for Gram observations comes from the rigidity approach of Singer and Cucuringu \cite{sc}. Element measurements for bounded-rank tomography also use positive completion, with exceptional sets discussed by Baldwin, Deutsch and Kalev \cite{bdk}. Here the correct coverage probability must be bounded below uniformly, including on degenerate inputs. We use these ingredients to compare two service requirements. The exact risks require controlling which transcripts can end at a given column set and how often a higher-rank adversary can qualify for a response. We separate the threshold for \emph{some} positive correct coverage from the cost of certainty. For the latter, we extend the partition adversary of Liu and Mukherjee \cite{lm} to signed Gram matrices. The additional sign observations are necessary even with a known rank bound. Theorem~\ref{thm:many} gives a different use of connectivity. At rank two, counting the unobserved relative signs or phases gives a finite game. Theorem~\ref{thm:allbudgets} gives one nonadaptive real design for all budgets. For every $N\ge5$ its exact values at complete bipartite budgets bracket the optimum between them, with an explicit width in Section~\ref{sec:exactcut}. Its proof combines a bound on the number of compatible sign assignments with a quantitative comparison to a complete bipartite graph.
+
+\paragraph{Which inputs require a response?}
+The diagonal-reference model \cite[Example~1]{lpDiag} uses the same observations and spectral-tail test, but guarantees service on $D=\diag(d)$. For $r<N$, $D$ has positive tail and does not belong to $\mathcal L_r$. For example take $N=3$, uniform diagonal, $r=\ell=1$, $k=1$, $e=0$, $\eps=1/2$ and $\rho=1$. With correct service on $D$ the real minimax risk is $1/6$ in that model. Here a single pivot column gives zero risk. Issue its rank-one reconstruction exactly when the residual diagonal vanishes. On every reference this recovers the input, while on $D$ it abstains. Thus a requirement on a large family need not include the former requirement. Section~\ref{sec:joint} imposes both simultaneously.
+
+The distinction also matters for the column results in \cite{lpPivot,lpColumns}. Sequential pivot counts control a residual trace for a particular random rule, and best-column bounds allow inspection of the whole matrix. On $\mathcal L_r$ the relative target is zero, so the question here is how often exact reconstruction is possible with missing columns and entry queries. The lower bounds allow any output within the rank cap. Section~\ref{sec:patterns} separates the cost of a preselected observation pattern from the cost of choosing an answer. Appendix~\ref{sec:change} gives a comparison where both the family owed service and the adversary are restricted to a finite change-point model.
+
+\section{Exact risk with one fewer column than the target rank}
+
+\begin{theorem}\label{thm:main}
+Suppose $k=r-1$ and $e\ge1$. Set $a=(N-r-e)_+$ and
+\[
+ p=\begin{cases}
+       2^{-a} & \text{over }\R,\\
+       1 & \text{over }\C\text{ if }a=0,\\
+       0 & \text{over }\C\text{ if }a>0 .
+    \end{cases}
+\]
+Then
+\[
+ \boxed{\quad V_{\rm I}=\rho(1-p),\qquad
+ V_{\rm C}=\begin{cases}
+ \rho(1-p)/p & 0<\rho\le p,\\
+ +\infty & \rho>p.
+ \end{cases}\quad}
+\]
+Every finite value is attained. For either field, a positive issuance rate with zero worst risk is possible in this regime exactly when $e\ge N-r$.
+\end{theorem}
+
+\paragraph{Why the first entry matters.}
+Take $N=2$, $r=\ell=1$, $k=e=0$, $d=(1/2,1/2)$ and $0\le\eps<1$ over $\R$. There are two rank-one inputs
+\[
+ A_\pm=\tfrac12\begin{pmatrix}1&\pm1\\ \pm1&1\end{pmatrix}.
+\]
+With no observations a single output law must give each of these atoms mass at least $\rho$ under (C). Thus $\rho>1/2$ is infeasible. On $D=I/2$ each atom has error one, above the allowed $(1+\eps)/2$. Hence $V_{\rm C}\ge2\rho$. For $0<\rho\le1/2$, issuing each atom with probability $\rho$ and otherwise abstaining attains this risk. One entry reveals the entire matrix and reduces the risk to zero. In particular one cannot set $e=0$ in Theorem~\ref{thm:main}.
+
+For example, with $N=12,r=5,k=4,e=5$ the real value of $p$ is $1/4$. At full issuance the least worst risk is $3/4$. Correct coverage of $1/4$ also costs $3/4$, and higher correct coverage is impossible. In the complex case full issuance costs one and every positive correct coverage requirement is infeasible. The difference persists for every finite tolerance, because the references have zero spectral tail.
+
+\subsection{The converse for mixed adaptive queries}
+Draw independent uniform vectors on spheres in field dimension $r$, with squared lengths $d_i$, and form their Gram matrix. Almost surely every $k$ vectors span a hyperplane and every outside vector has nonzero projection onto its normal line. In rank one use the empty span. In an issuing transcript with fewer than $k$ distinct queried columns, append enough unqueried columns in index order to have $k$ distinct indices, ignoring replies to these extra columns. This does not change the answer. Let $C$ be the resulting set.
+
+\begin{lemma}\label{lem:orbit}
+For the preceding prior and any procedure let $I,S$ be the probabilities of issuance and of correct issuance. Then $S\le p I$. This conclusion also holds when $e=0$ with the same formula for $p$.
+\end{lemma}
+\begin{proof}
+Fix a tape and a \emph{candidate} final column set $C$ of size $k$. Condition on the representatives in $C$, without conditioning on the event of finishing at $C$. On each outside vector separately, act as the identity on their span and multiply the normal component by a sign in the real case or a $q$th root of unity in the complex case, for an arbitrary integer $q\ge2$. Put $q=2$ for the real field. These transformations preserve the conditional prior. There is no need to select a phase convention for the normal line.
+
+For any generic starting tuple, average over this finite group. Consider only transformations that produce an issuing transcript with final set $C$. Along any one such transcript all column replies and all entries touching $C$ are invariant. For a queried pair outside $C$, its inner product is the sum of a fixed part and a nonzero product of normal coordinates times their relative multiplier. Consequently, relative to a representative of the transcript, a transformation preserves the reply exactly when the two multipliers on the pair coincide.
+
+Form the graph of queried outside pairs on the $m=N-k$ outside vertices, including isolates. If it has $c$ components, the transformations preserving this transcript are exactly the assignments of a common multiplier to each component. Sufficiency follows by induction along the transcript, even for entries chosen before the columns. The same induction preserves termination, the answer and deterministic padding. Necessity follows from each observed pair. The resulting cell has $q^c$ group elements. The full Gram matrix fixes all pairwise relative multipliers, so exactly $q^{c-1}$ distinct matrices occur, with equal multiplicities. On this prior a single output can be correct on at most the fraction $q^{1-c}$.
+
+Since $c\ge\max(1,m-e)$, we have $q^{1-c}\le q^{-a}$. Sum over the cells that end at $C$ and integrate using invariance for this fixed candidate set. This bounds correct issuance ending at $C$ by $q^{-a}$ times issuance ending there. Sum over the finitely many $C$ and integrate the tape. For complex inputs with $a>0$ take $q$ arbitrarily large.
+\end{proof}
+
+The worst loss is at least $I-S$. Under (I), $I\ge\rho$ forces the first lower bound of Theorem~\ref{thm:main}. Under (C), $pI\ge S\ge\rho$ requires $p\ge\rho$ and gives $I-S\ge S(1-p)/p$ when feasible.
+
+\subsection{A test that controls the entire adversary}
+A positive diagonal pivot of a PSD residual exposes its column and permits the usual rank-one elimination. The residual remains PSD and its diagonal is known after the update. Each pivot removes one rank. A zero residual diagonal forces the entire residual to be zero. Read such columns until the matrix is known or $k$ distinct pivots have been used. In the latter case write $A=B_0+R$ with $B_0$ known of rank $k$. Reading a single entry of $R$ costs one entry of $A$. On a reference, the nonzero residual has rank one.
+
+Let $M\le N-k$ be the number of positive residual diagonal entries. If $M\le e+1$, query a star on these vertices. Require
+\[
+       |R_{ij}|^2=R_{ii}R_{jj}
+\]
+on each queried edge. If an equality fails, abstain. Otherwise the residual Gram vectors are collinear by equality in Cauchy--Schwarz. The star determines their relative phases and the whole residual. For $M\le1$ no queries are needed. This procedure works over both fields.
+
+In the real case when $M>e+1$, sample a uniform subset of $e+1$ of the $M$ vertices and test a star on this subset. Abstain on failure. Upon passing, complete the relative signs on the remaining vertices by independent fair choices, and add this rank-one completion to $B_0$. When $R$ has rank one the success probability is $2^{-(M-e-1)}\ge p$. When $R$ has higher rank, collinearity partitions the nonzero vectors into at least two classes of sizes $s_i$. Passing requires all sampled vertices in one class, of probability at most
+\[
+ \frac{\sum_i \binom{s_i}{e+1}}{\binom{M}{e+1}}
+ \le\frac{\binom{M-1}{e+1}}{\binom{M}{e+1}}
+ =\frac{M-e-1}{M}\le 1-2^{-(M-e-1)}\le 1-p .
+\]
+For the first inequality transfer vertices into the largest class while retaining two nonempty classes. The binomial function is discretely convex and a singleton contributes zero since $e\ge1$. For the penultimate inequality put $t=M-e-1$. Then $t/M\le t/(t+1)\le1-2^{-t}$.
+
+Even counting every higher-rank pass as an error, the worst failure is at most $1-p$. The procedure issues on every reference. Thin it independently by $\rho$ under (I) or by $\rho/p$ under feasible (C). In the remaining complex case $p=0$, issue zero with probability $\rho$ under (I). This proves Theorem~\ref{thm:main}.
+
+\begin{remark}[Finite phases and a boundary case]
+For $r=1$, finite priors alone suffice for the converse. One may use independent uniform phases in a cyclic group of order $q\ge2$ and let $q$ grow to treat unrestricted complex phases. For references restricted to this group up to a common phase the same risks hold with $p=q^{-a}$ against all complex PSD inputs. Require the normalized star replies to belong to the group and complete by independent uniform group elements. On any input outside the reference family the sampled vertices must be collinear \emph{and} agree up to a group factor. These equivalence classes give the same partition bound.
+
+The restriction $q\ge2$ matters. With one fixed positive rank-one reference on three vertices and one entry query, any zero-risk rule with positive issuance would have to give the reference exactly on a positive mass of tapes with a fixed query pattern. Flip a sign on a component of this disconnected pattern. The same replies now lead to the same answer on those tapes, but the new rank-one input requires a different exact answer.
+\end{remark}
+
+\section{How many entries allow positive correct coverage?}\label{sec:onset}
+
+Suppose $0\le k<r$, write $m=N-k$, $t=r-k$ and allow $e=0$. Introduce the real dimensions
+\[
+ D_{\R}=(t-1)m-t(t-1)/2,\qquad
+ D_{\C}=(2t-1)m-t^2 .
+\]
+Our next question is whether \emph{some} $\rho>0$ can satisfy (C). The risk may be large at this threshold.
+
+\begin{theorem}\label{thm:onset}
+Over the reals the least entry budget allowing uniformly positive correct coverage on $\mathcal L_r$ is $D_{\R}$. At this budget a rate of at least $2^{-(N-r)}$ is attainable. For $e<D_{\R}$ one has $V_{\rm I}=\rho$ and $V_{\rm C}=+\infty$.
+Over $\C$ the least entry budget is
+\[
+  \begin{cases}
+     N-r, & t=1,\\
+     \lceil D_{\C}/2\rceil=D_{\R}+\lceil(N-r)/2\rceil,&t\ge2.
+  \end{cases}
+\]
+Below it $V_{\rm I}=\rho$ and $V_{\rm C}=+\infty$. Over either field $D_{\R}+N-r$ entries suffice for zero risk and full correct coverage.
+\end{theorem}
+
+\begin{proof}
+Use the prior from Lemma~\ref{lem:orbit}. Fix a tape and one discrete pattern of column and entry indices, padding the column set $C$ as before. There are only finitely many patterns. We show that below the stated bounds a procedure cannot recover exactly on a positive prior mass following this pattern.
+
+For the dimension argument take $t\ge2$. We treat $t=1$ separately below. Condition on the vector representatives in $C$ and the components of all remaining vectors in their span. This reveals at least the full column data. Outside residual lengths are almost surely positive, and their directions are independent uniform unit vectors in dimension $t$. The normalized residual Gram map on this product of spheres has real differential rank $D_{\F}$ almost everywhere. Indeed, write the directions as the rows of a full-column-rank matrix $Y$. A kernel variation satisfies
+\[
+     \dot Y Y^*+Y\dot Y^*=0.
+\]
+Project on the left orthogonally off the column space of $Y$ and use a right inverse of $Y^*$. One obtains $\dot Y=YA$ for some $A$ with $A+A^*=0$. Conversely all such variations are tangent to the row spheres and kill the differential. The product sphere has dimension $m(t-1)$ in the real case and $m(2t-1)$ in the complex case. Subtract the corresponding skew dimension $t(t-1)/2$ or $t^2$.
+
+The fixed entries are real analytic observations of rank at most $e$ or $2e$ respectively. In a nonvacuous lower bound the product of spheres is connected. Except on a null set the observation differential attains its maximum rank. For positive maximal rank this follows from the zero-set theorem for a nonzero real analytic function \cite{mit}, applied to the squared norm of the corresponding exterior differential in the induced metric. Rank zero needs no exception.
+
+In a constant-rank chart the observed data depend only on the first coordinates. The full matrix has strictly larger differential rank, since recovering its residual Gram matrix is an invertible affine operation on the remaining block with fixed positive lengths. Some real component of the full matrix has nonzero derivative in a remaining coordinate direction. Shrink the chart so this derivative keeps its sign. With the other coordinates fixed, at most one point on this line can give a successful transcript following the pattern. Indeed the observed values and hence the output on the pattern are fixed, while this entry is strictly monotone. Fubini on the measurable set of success on the pattern gives zero mass. A countable chart cover, a finite union over patterns and integration over tapes finish the lower bound. Issuing zero at rate $\rho$ gives the matching risk under (I).
+
+For the real upper bound read $k$ pivot columns and simulate $t-1$ further pivot columns by entry queries. Entries involving previous pivots and the diagonal are already known. The cost is at most
+\[
+       (m-1)+(m-2)+\cdots+(m-t+1)=D_{\R}.
+\]
+If the residual vanishes early, recovery is exact. Otherwise on a reference it has rank one. Guess the remaining relative signs uniformly, with at most $N-r$ unknown bits. This proves the rate. For either field the last pivot column costs at most $N-r$ further entries. Issue the completed answer if the new residual diagonal vanishes and abstain otherwise. This recovers on every reference and never issues a wrong answer on a higher-rank input.
+
+Over $\C$ first consider $t=1$. Lemma~\ref{lem:orbit} rules out positive success below $N-r$ entries, even at zero entries. The preceding last-pivot algorithm attains full success at that budget.
+
+For $t\ge2$, set $h=N-r$. Read the $k$ columns and simulate $t-2$ more pivot columns by entries, at cost at most $D_{\R}-(h+1)$ entries. As before, stop if the residual vanishes. On each reference the remaining residual has rank at most two. Its diagonal is known. Discard its zero rows and normalize each remaining diagonal entry to one. At most $h+2$ rows remain. Each entry of this normalized Gram matrix can be obtained from one original entry, since the subtracted part and both normalizing factors are known. The next lemma requires at most
+\[
+  1+\lceil 3h/2\rceil
+\]
+additional entries and succeeds with a uniform positive probability. The two costs sum to $D_{\R}+\lceil h/2\rceil=\lceil D_{\C}/2\rceil$. On other branches we may decline to answer. Reversing the normalization and adding back the pivot part gives an answer of rank at most $r$ on reconstruction. No small failure bound is required for the positive-coverage assertion.
+\end{proof}
+
+\begin{lemma}[Two complex dimensions]\label{lem:two}
+Given the diagonal of a complex correlation matrix of order at most $h+2$ and rank at most two, there is a procedure reading at most $1+\lceil 3h/2\rceil$ off-diagonal entries that recovers it with probability at least
+\[
+              \binom{h+2}{2}^{-1}14^{-\lfloor h/2\rfloor}.
+\]
+\end{lemma}
+\begin{proof}
+Use unit vectors in $\C^2$ and write $P_a=aa^*$ for the ray of $a$. Zero or one vector requires no observation. Choose an unordered pair of indices uniformly and read $a^*b$. If its modulus is one, read a star from $a$ and recover when every vector lies on that ray, abstaining otherwise. This covers rank one and costs at most $h+1$ entries. In rank two it suffices to succeed when the sampled rays are distinct and minimize $\norm{P_a-P_b}_{\rm F}$ among all distinct rays. This event has probability at least $1/\binom{h+2}{2}$. It need not be recognized from the replies.
+
+Use $a,b$ as anchors, realized in any fixed coordinates compatible with $a^*b$. Group the remaining indices in pairs $x,y$, with a possible leftover determined by its two anchor entries. For each pair choose uniformly one of seven plans. Five plans guess an equality of rays among the four vectors other than the excluded equality $P_a=P_b$. Read the inner product of the guessed pair, which in case of equality supplies their relative phase. The remaining two reads determine one vector against the anchors. If $P_x=P_y$, determine $x$ in this way and use the relative phase for $y$. If one vector is parallel to an anchor, determine the other. Thus any repetition is covered.
+
+For distinct rays the two remaining plans are the cycle
+\[
+              a,\ b,\ y,\ x,\ a
+\]
+and the same cycle with $x,y$ interchanged. Three new reads complete a cycle. In the displayed cycle the missing number $z=a^*y$ lies on the two circles
+\[
+ |z-a^*P_u y|^2=(1-|a^*u|^2)(1-|u^*y|^2),
+                 \qquad u=b,x .
+\]
+Indeed the orthogonal complement of $u$ has dimension one. The centers and radii are known. When the centers differ there are at most two roots. Choose uniformly among them. For the correct root, $y$ is determined against the anchors and $x$ against the independent pair $a,y$.
+
+It remains to rule out coinciding centers in \emph{both} plans. For independent $a,y$ the real space of traceless Hermitian matrices $H$ of order two with $a^*Hy=0$ is the line spanned by $P_a-P_y$. In the basis with columns $a,y$ the form is diagonal, and zero trace in orthonormal coordinates imposes one nontrivial real equation on its two diagonal entries. Indeed the coefficients of the two diagonal entries in the trace equation are the strictly positive diagonal entries of the inverse Gram matrix of $a,y$. The displayed generator is nonzero and satisfies both conditions. Therefore simultaneous coincidence implies
+\[
+    P_b-P_x=\lambda(P_a-P_y),\qquad
+    P_b-P_y=\mu(P_a-P_x)
+\]
+for real $\lambda,\mu$. Rank-one projectors lie on the sphere of radius $1/\sqrt2$ about $I/2$ in Frobenius norm. Three distinct ones are affinely independent, so comparison of the coefficients gives $\lambda=\mu=-1$ and $P_a+P_b=P_x+P_y$. The two chords have the same midpoint and hence the same length. Taking half-chords $u=(P_a-P_b)/2$ and $v=(P_x-P_y)/2$ gives
+\[
+ \norm{P_a-P_x}_{\rm F}=\norm{u-v}_{\rm F}<2\norm{u}_{\rm F},
+\]
+since $v\ne-u$. This contradicts the choice of anchors.
+
+Use independent plans and root choices across pairs. Each pair has conditional success at least $1/14$. The entries used after the anchor query number at most $3\lfloor h/2\rfloor+2(h\bmod 2)$ for exactly $h$ other vectors, and the cost is nondecreasing in their number. Abstain on invalid plans, coincident centers, missing roots or failed consistency checks, including singular reconstruction pairs. Enforce the budget on every input. All branches use only finitely many comparisons, arithmetic operations and square roots with lexicographic ordering of roots by real and imaginary parts, so the procedure can be taken measurable. Assemble every recovered vector in the same anchor coordinates and form the full Gram matrix.
+\end{proof}
+
+The traceless projectors here are also used to analyze orientations of two equal spectral spikes in \cite[Section~5]{lpColumns}. There the objective is a best-column residual. Here the role of the sphere is to exclude a pair of simultaneous ambiguities. Moreover the edges queried for relative phase in Section~2 supply actual inner products. In the zero-pattern problem of \cite[Section~11]{lpGraph} edges instead impose orthogonality.
+
+For the real field an additional $j\ge1$ entries beyond $D_{\R}$ allow the star test to give correct coverage at least $2^{-(N-r-j)_+}$ with worst failure at most one minus this probability. For $k<r-1$ we claim only an achievable pair. The two-dimensional complex construction concerns positive success and allows wrong answers, even on an input of rank at most $r$. Its probability bound can be very small.
+
+For example, take $N=12,r=5,k=2$. The real and complex thresholds for some positive correct coverage are respectively 17 and 21 entries. At 17 entries the real construction guarantees $1/128$ correct coverage. At 24 entries either field permits full service with zero risk. The following argument proves that 24 is necessary even for certainty on the reference family alone.
+
+\begin{theorem}[The cost of certainty]\label{thm:certainty}
+Let the known diagonal $d$ be strictly positive, with $1\le r\le N$ and $0\le k<r$. For either field, correct issuance with probability one on every matrix of rank at most $r$ requires
+\[
+  e\ \ge\ e_\star=\binom{N-k}{2}-\binom{N-r}{2}
+                  =D_{\R}+N-r.
+\]
+The pivot construction attains equality and also incurs zero risk on the full positive semidefinite family. The lower bound requires only the promise on the reference family.
+\end{theorem}
+\begin{proof}
+Use the finite set of distinct Gram matrices
+\[
+       A_{ij}=\sqrt{d_i d_j}\,\sigma_i\sigma_j\,{\bf1}_{c_i=c_j},
+       \qquad c_i\in\{1,\ldots,r\},\qquad \sigma_i\in\{-1,1\}.
+\]
+All have rank at most $r$, so the required error is zero. A tape correct on every member exists by finite intersection. Fix such a tape. We use the known-count partition adversary of Liu and Mukherjee \cite[Theorem~1.2 and Section~2.2.1]{lm}. Their Theorem 2.2 recalls the unique-colorability bound of Truszczy\'nski and Shaoji. The signs will give a second necessary set of observations.
+
+Maintain a graph of zero replies. For each new off-diagonal pair, give zero if adding the edge preserves $r$-colorability. Otherwise give $+\sqrt{d_i d_j}$. In the latter case every surviving coloring identifies the two endpoints, and this remains true as edges are added. Process a column internally in any fixed order, returning the assembled column. At every stage each surviving coloring with all signs positive realizes the entire transcript. This also ensures termination on the chosen tape, since the nested nonempty sets of compatible inputs are finite.
+
+The final coloring must specify a unique partition, since distinct partitions give distinct Grams. It uses all $r$ classes, since otherwise a nonsingleton class could be split. Each two classes induce a connected graph of zero edges. Otherwise interchanging the colors on one component would change the partition, possibly using fewer classes. Thus classes of sizes $n_a,n_b$ contribute at least $n_a+n_b-1$ zero edges, giving at least $(r-1)N-\binom r2$ in total.
+
+Within each class, the graph of observed positive pairs must also be connected. Flipping signs on one disconnected component would preserve every reply while changing a within-class Gram entry. This requires at least $N-r$ further pairs. Hence the number of distinct pairs observed is at least
+\[
+     rN-\binom{r+1}{2}.
+\]
+At most $kN-\binom{k+1}{2}$ come from columns. Subtraction proves the bound, including $r=1$ and $r=N$.
+\end{proof}
+
+Theorem~1.3 of Liu and Mukherjee \cite{lm} has the same total count when the class count is unknown. Here signs force the extra pairs even with the rank bound given. More quantitatively, let $L$ be the number of distinct matrices in the signed family. Below $e_\star$ every tape misses at least one of them. Summing the probabilities of incorrect answers or abstentions shows that some input has correct coverage at most $1-1/L$.
+
+\section{Serving both the diagonal and the low-rank family}\label{sec:joint}
+
+Let $1\le r<N$, $\ell\ge r$ and keep the positive diagonal $d$. On $D=\diag(d)$ require either issuance or correct issuance at rate at least $\rho$. Write $V_D$ for the least worst risk with this constraint alone \cite[Section~2]{lpDiag}. For $V_{\rm joint}$ require in addition exact issuance with probability one on every member of $\mathcal L_r$. We still charge errors over all positive semidefinite completions of $d$. Put $K=\min(k,N)$ and
+\[
+ C_j=\binom{N-j}{2},\qquad
+ e_\star=(C_K-C_r)_+,\qquad q=(C_K-e)_+ .
+\]
+Thus $q$ counts the pairs left unread by a list exposing as many distinct pairs as possible. Throughout this section a mask is the graph of \emph{observed} pairs. In this section the labels (I) and (C) refer to the duty on $D$. The additional requirement on $\mathcal L_r$ is always exact recovery with certainty.
+
+\paragraph{Reduction on the reference input.}
+Theorem~2 of \cite{lpDiag} represents $V_D$ by a distribution on legal query lists with proposed answers. Under (C) every proposed answer must be correct on $D$. Under (I) the output rank cap suffices. For each input, charge $\rho$ times the mass of lists on which all replies match $D$ and the answer fails. The minimum of the worst such charge is attained. To see the reduction under our measurability assumption, run a candidate procedure on $D$ and condition on the required event of probability at least $\rho$. Each matching input has the same history on that tape, so the charge is at most its original risk. Conversely, sample the list and answer in advance and issue with independent probability $\rho$ on a full match only. The theorem cited above supplies attainment. The next construction modifies the mismatch branch to protect low-rank inputs.
+
+\begin{theorem}[Joint service]\label{thm:joint}
+Over either field the joint requirement is feasible exactly when $e\ge e_\star$. Assume feasibility.
+\begin{enumerate}
+\item For every tolerance and either diagonal requirement,
+\[
+ V_{\rm joint}=V_D\qquad\text{if }\ k\ge r-1\ \text{ or }\ q\le N-r-1.
+\]
+More generally this equality holds if an optimal diagonal law can be padded within budget so that every mask of positive probability contains a clique of size $r+1$.
+\item For a uniform diagonal, $\ell=r$ and $\eps=0$, at every feasible budget and for either diagonal requirement,
+\[
+ V_{\rm joint}=V_D=\rho\,q\big/\binom N2 .
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Necessity follows from Theorem~\ref{thm:certainty} when $k<r$. To see sufficiency, perform positive residual pivots until rank $r$ or a zero residual. Use full columns first. Beyond the first $K$ columns, pivot $j$ costs at most $N-j$ entries since the diagonal and previous columns are known. This costs at most $e_\star$ entries in total. A zero residual diagonal certifies the exact answer. On the diagonal transcript after $r$ pivots, issue the restriction of $D$ to its $r$ largest diagonal positions. This is correct on $D$, and the transcript excludes low rank since one remaining positive diagonal position completes an $(r+1)$-clique of zeros. On other unresolved histories abstain.
+
+\paragraph{Preserving the diagonal law.}
+Sample a list and proposed answer as above, even on tapes on which the final coin would prescribe abstention. Pad each list to $K$ distinct columns and as many other distinct pairs as the budget allows, retaining every original observation. A new mismatch may suppress an answer but cannot increase the risk if the only replacement answers are exact. We take the thinning decision only on a full match.
+
+Suppose a padded mask contains an $(r+1)$-clique. The $K$ column vertices are universal, so we can put $\min(K,r)$ of them first in such a clique by substitution. Use the first $r$ clique vertices in order as candidate pivots. For each, read its column if a column slot remains. Otherwise read just the still unread pairs in the mask incident to that vertex. If all these replies match, all clique pairs are zero, and rank exceeds $r$. Finish the planned observations and use the diagonal rule on a full match, abstaining on any later mismatch.
+
+At the first mismatch during candidate pivot $j$, the principal matrix of the first $j$ candidates is positive diagonal. Indeed all their mutual pairs were tested on the earlier candidates. Complete those $j$ columns by querying only missing pairs, retaining every previous reply. Continue with positive residual pivots until rank $r$ or a zero residual. If $j\le K$, use the remaining column slots first. If $j>K$, every entry query so far belongs to one of the columns being completed. Including those queries, completion beyond the first $K$ columns costs at most $\sum_{i=K+1}^j(N-i)$ entries. In either case the total is at most $e_\star$. Return the reconstruction only on a zero residual diagonal. Every low-rank input must take this branch and is recovered exactly. No other input incurs additional loss. The reverse inequality follows by dropping the extra requirement.
+
+When $K\ge r$, the columns and one further vertex give the clique. When $K=r-1$, feasibility supplies at least one observed pair outside the columns. Finally, deleting one endpoint of each missing pair leaves a clique of size at least $N-q$. This proves the first assertion.
+
+\paragraph{Uniform diagonal.}
+At equal ranks and zero tolerance each singleton pair is dangerous in the mask game of \cite[Section~3]{lpDiag}. Indeed an off-diagonal perturbation of a uniform diagonal raises the sum of the largest $r$ eigenvalues. Every list misses at least $q$ pairs, so averaging gives $V_D\ge\rho q/\binom N2$. On the diagonal plan $r$ entire pivot columns, simulating any beyond $K$ by entries. Pad to maximal coverage and uniformly permute the indices. This retains the clique and each pair is missed with probability $q/\binom N2$. Use the same best diagonal restriction on a full match. Any nondiagonal input contains a nonzero pair, so its loss is bounded by $\rho$ times that miss probability. The preceding construction then gives the joint guarantee.
+\end{proof}
+
+\subsection{A sharp interval at positive tolerance}\label{sec:joint-small}
+Set $M=\binom N2$ and $s=N-r$. We now impose (C) on the diagonal. This differs from the requirement on $\mathcal L_r$ alone, for which the same feasible budgets already give zero risk by the pivot rule.
+
+\begin{corollary}[Sharp tolerance interval for joint service]\label{cor:joint-small}
+Assume a uniform diagonal, $1\le r<N$, $\ell=r$ and $e\ge e_\star$. If $q=0$, joint risk is zero at every tolerance. If $q>0$, then $s\ge2$ and
+\[
+  V_{\rm joint}=V_D=\rho q/M
+  \quad\Longleftrightarrow\quad
+  \begin{cases}
+  0\le\eps< 1/(2s-1)&\text{over }\R,\\
+  0\le\eps\le 1/(2s-1)&\text{over }\C .
+  \end{cases}
+\]
+Beyond the stated range $V_D\le V_{\rm joint}<\rho q/M$.
+\end{corollary}
+\begin{proof}
+Full observation settles $q=0$. Otherwise $0<q\le C_r<M$ by feasibility, so $s\ge2$. In the stated interval the diagonal lower bound of \cite[Section~3.1]{lpDiag} applies upon dropping exact recovery. The upper construction in the uniform case of Theorem~\ref{thm:joint} works unchanged, since increasing tolerance cannot turn a success into a failure.
+
+For strict improvement take $L=\max(K,r)$ full vertices uniformly without replacement. Simulate any excess over $K$ by entries. Leave a uniform $q$-set of the remaining $C_L$ pairs unread. This costs $(C_K-C_L)+(C_L-q)=e$ entries. Every such list contains an observed clique of size $r+1$. The mismatch construction of Theorem~\ref{thm:joint} therefore permits any reference-correct response on full agreement without adding risk.
+
+Use the strict-improvement rule of \cite[Section~3.1]{lpDiag} with this $L$. Its proof allows any such $L$ with $q\le C_L$. On agreement issue at rate $\rho$ and guess one uniformly chosen unread pair. A fair sign at the real boundary or a positive arc of phases above the complex boundary gives a uniform gain on inputs with just one nonzero pair. For two distinct nonzero pairs, conditional on missing the first, the second has an endpoint among the full vertices with probability at least $L/(N-2)$. Thus the strict gap survives the additional recovery obligation.
+\end{proof}
+
+\paragraph{Cost in distinct pairs.}
+Charge one unit per distinct unordered off-diagonal pair revealed and impose a hard cap per run. With arbitrary entry access one may simulate columns at this cost. In the common range $0\le\eps<1/(2s-1)$ the smallest cap giving joint risk at most $v\ge0$ is
+\[
+ \max\left\{M-C_r,\ \left\lceil M(1-v/\rho)\right\rceil\right\}.
+\]
+Indeed the first term buys certain recovery, and with a cap of $b\le M$ the second condition is $\rho(M-b)/M\le v$. For $N=5$, $r=1$, $\eps=1/10$ and $\rho=1$, a risk limit of $2/5$ requires six distinct pairs. One column and two further entries suffice. One column and one entry leave five pairs unread and give risk $1/2$.
+
+\paragraph{Two unread columns.}
+Take the uniform complex model with $N\ge3$, $k=r=N-2$, $e=0$, $\ell\ge N-1$ and $0\le\eps<1$. Then $q=1$ and $e_\star=0$. By Theorem~\ref{thm:joint} and \cite[Section~7]{lpDiag}, either diagonal requirement gives
+\[
+ V_{\rm joint}=\frac{\rho}{\binom N2}
+    \left(1-\frac1\pi\arcsin\frac{1+\eps}{2}\right).
+\]
+The construction preserves more than the optimum. Each strategy that omits one pair and chooses a phase on agreement can retain its entire law on the diagonal. Run the planned columns even if the final coin would prescribe abstention. On a mismatch switch to the exact pivot rule above. Full agreement excludes rank at most $r$ because the $r$ columns and one remaining coordinate exhibit a positive definite principal block. Thus the phase stability examples of \cite[Section~10]{lpOrbit} remain attainable under the additional exact recovery requirement.
+
+\subsection{Which masks can occur?}\label{sec:observed}
+The next bound also applies to partial correct coverage. Let $G$ be any graph on the $N$ coordinates. On $D$ let $p_G$ be the probability that every observed off-diagonal pair belongs to $E(G)$, even on a tape ending in abstention. Each queried column exposes all pairs incident to its index.
+
+\begin{proposition}[A bound on zero observations]\label{prop:zeros}
+Suppose exact recovery has probability at least $\gamma\in[0,1]$ on each member of $\mathcal L_r$. If a member of $\mathcal L_r$ vanishes on $E(G)$, then
+\[
+ p_G\le\begin{cases}
+ \min\{1,(1-\gamma)/(1-2^{r-N})\}&\text{over }\R,\\
+ 1-\gamma &\text{over }\C .
+ \end{cases}
+\]
+Both bounds are sharp over the choice of $G$ for the low-rank exact-coverage requirement alone, without query limits or an additional diagonal response constraint.
+\end{proposition}
+\begin{proof}
+Fix such a completion. Its graph of \emph{nonzero} off-diagonal entries has $c\le r$ components including isolates, since each block contributes positive rank. Conjugating by diagonal signs gives $2^{N-c}$ distinct completions. Indeed the stabilizing signs are exactly those constant on each component. Over $\C$ phases give arbitrarily many distinct completions since $c<N$. On every tape counted by $p_G$, all these completions give the same history as the diagonal by induction over queries. Averaging over any $J$ distinct members gives $\gamma\le 1-p_G+p_G/J$. Use the full sign family or let $J$ grow.
+
+For sharpness take a complete $r$-partite graph with nonempty parts and probe all cross pairs. On a nonzero reply read the entire matrix, returning it on the promised family and abstaining otherwise. With all cross pairs zero, rank at most $r$ forces one orthogonal line per part. There are exactly $2^{N-r}$ real completions. On this transcript, with probability $p$ guess uniformly among them over $\R$, or abstain over $\C$. Otherwise read all remaining pairs and recover on the promised family. Since $N>r$ at least one such pair exists. Thus $p_G=p$, and setting $p$ equal to the displayed bound achieves at least the specified coverage.
+\end{proof}
+
+At $\gamma=1$, every mask of positive probability on $D$ must therefore exclude all low-rank completions. For an incomparability graph, exclusion is equivalent to chromatic number greater than $r$ by the smallest compatible tail formula of \cite[Section~11]{lpGraph}, hence to an $(r+1)$-clique by perfection. For arbitrary graphs we used the clique as a sufficient condition.
+
+For the real three-row example in Section~1 the joint risk is therefore $1/6$, the same as for diagonal service alone. With five equal weights, $r=\ell=2$, $\eps=0$ and $\rho=1$, each of $(k,e)=(2,0),(1,3),(0,7)$ gives $3/10$. The number of column calls changes while the number of unread pairs remains three.
+
+\begin{proposition}[Two fewer columns]\label{prop:oddjoint}
+Let $2\le r<N$, $k=r-2$, $m=N-k$ and $e\ge e_\star=2m-3$.
+In a mask padded to $k$ distinct columns and $\min\{e,\binom m2\}$ further pairs, let $G$ be the observed graph outside the columns.
+A joint procedure can visit this mask with positive probability on $D$ if and only if $G$ contains an odd cycle.
+Over either field and for either diagonal requirement, $V_{\rm joint}$ is the attained value of the diagonal game \cite[Theorem~2]{lpDiag} restricted to these padded odd-cycle masks, including its factor $\rho$.
+In particular $V_{\rm joint}=V_D$ if $e>\lfloor m^2/4\rfloor$.
+\end{proposition}
+\begin{proof}
+If $G$ is bipartite, assign its two parts to two orthogonal lines and the column vertices to $k$ further mutually orthogonal lines perpendicular to both. Scale the vectors to the prescribed norms. Since $m\ge3$, flipping one sign on a repeated line gives two distinct rank-at-most-$r$ inputs matching the mask. This excludes even a positive-probability transcript whose mask is contained in this one. On the diagonal contract event there are only finitely many masks, so the exceptional null sets may be discarded together. Thus in the lower bound of \cite[Theorem~2]{lpDiag} we may pad each diagonal list before retaining its action. Padding only shrinks the set of matching inputs. Condition on the contract event of mass at least $\rho$. For each input the probability of a match and an incorrect output under this law, multiplied by $\rho$, is at most the original risk. Restricting to a finite union of mask components preserves compactness and hence attainment.
+
+Conversely, sample any such padded action before thinning, and read the planned columns first. On the first column mismatch switch immediately to the pivot completion in Theorem~\ref{thm:joint}. If all match, the remaining Gram vectors lie in dimension at most two on every low-rank input. Test the edges of a fixed odd cycle in order, including the closing edge. All zeros exclude low rank, since successive orthogonal lines in dimension two must alternate. In this case finish the planned mask and apply the diagonal rule, thinning only on a full match.
+
+At the first nonzero edge, if it is the very first cycle test, complete a pivot at one endpoint, reusing the test, then a second positive residual pivot if needed. This costs at most $(m-1)+(m-2)$ pairs. Issue only on zero residual diagonal.
+
+Otherwise the preceding zero edges form a path $v_1,\ldots,v_t$ with $t\ge2$. Use the orthogonal vectors at $v_{t-1},v_t$ as representatives. In dimension two each path vector lies on the line of the representative of the same parity. For each of the first $t-2$ positions, read its pair with that representative and require equality in Cauchy--Schwarz. This fixes its vector relative to that representative, including its phase. Reuse a nonzero closing edge as one of these $t-2$ pairs since then $t$ is odd. For each vertex outside the path read its two pairs with $v_{t-1},v_t$, reusing the nonzero edge if it went to a new vertex. Require that the projection onto this orthogonal pair have the full prescribed norm. The total is
+\[
+ (t-1)+(t-2)+2(m-t)=2m-3 .
+\]
+Abstain on a failed test. Otherwise the norm equalities certify the entire Gram matrix even without the rank promise, so issue it. Every low-rank input passes the required tests and is recovered exactly. Thus only the diagonal rule can incur loss, giving the reverse bound. Finally a bipartite graph has at most $\lfloor m^2/4\rfloor$ edges. Above this budget every maximally padded mask qualifies.
+\end{proof}
+
+Thus for $3\le m\le5$ every feasible budget gives equality. With $m=8$ subdivide one edge of $K_{3,4}$ once. The resulting graph uses exactly $13=2m-3$ pairs and has a five-cycle but no triangle. The padded mask therefore works even though it contains no $(r+1)$-clique.
+
+\section{Choosing all observations in advance}\label{sec:patterns}
+
+\paragraph{From risk to coverage.}
+In Section~2 we bounded mistakes on inputs of every rank subject to mandatory service. Here we ask how often we can guarantee an exact answer on the promised family, with no further constraint on mistakes. Choose the entire pattern before seeing the replies. We first distinguish a random pattern from a single fixed one. Sections~\ref{sec:twolines}--\ref{sec:cycle} then optimize the worst correct coverage at rank at most two.
+
+\begin{proposition}[Random patterns]\label{prop:random-pattern}
+The thresholds of Theorem~\ref{thm:onset} still hold when all query indices must be chosen before any replies. More precisely, for $0\le k\le N$ let
+\[
+ b=\binom{N-k}{2},\qquad e'=\min(e,b),\qquad
+ M=\binom Nk\binom b{e'}.
+\]
+Every adaptive rule has a nonadaptive observation rule under the same budgets that multiplies the probabilities of issuance, correct issuance and incorrect issuance on each input by exactly $1/M$.
+\end{proposition}
+\begin{proof}
+To any completed transcript assign a canonical pattern. Pad the distinct columns to $k$ in index order. Remove diagonal, repeated and column-covered entry requests, using unordered pairs, then pad the remaining pairs to $e'$ in lexicographic order outside the columns. Independently of the original tape, sample one of the $M$ patterns uniformly and read it. Simulate the rule, declining if a requested column is outside the sampled columns or an entry cannot be supplied. At the end issue only if the assigned pattern equals the sampled one and the original rule issues.
+
+For a fixed input and tape the assigned pattern supplies every reply on the original path, including entries preceding columns. Exactly this one pattern retains any issued answer. Finite comparisons preserve measurability. Integration proves the scaling, and the adaptive impossibility bounds apply also to these rules. This transfer may lose a large factor at a prescribed rate.
+\end{proof}
+
+\begin{theorem}[A single observation graph]\label{thm:fixed}
+Fix one set of queries and allow randomization in the answer. On the $N$ vertices let $G$ contain each unordered pair whose entry is revealed, including pairs supplied by columns. Uniformly positive correct coverage on $\mathcal L_r$ is possible precisely under the following conditions.
+\[
+\begin{array}{c|c|l}
+ \text{field}&\text{rank bound}&\text{condition on }G\\ \hline
+ \R &1 &\text{none}\\
+ \R &2 &\text{connected}\\
+ \C &1 &\text{connected}\\
+ \R &r\ge3 &\text{complete}\\
+ \C &r\ge2 &\text{complete}
+\end{array}
+\]
+In real rank one with $c$ components the best uniform correct coverage is $2^{1-c}$. In real rank two a tree has best uniform coverage $2^{2-N}$. These rates optimize correct coverage alone, with no additional constraint on risk.
+\end{theorem}
+\begin{proof}
+Divide each Gram vector by its known positive length. In real rank one the observed edge products fix all signs up to one common sign per component. Modulo a global sign there are exactly $2^{c-1}$ distinct compatible matrices on any feasible transcript. Uniform guessing is optimal. In complex rank one, multiplying phase ratios along a spanning tree determines the entire matrix, as in angular synchronization \cite{singer}.
+
+In the real plane choose a rooted spanning tree. Set the root angle to zero. Across each edge the angle increment is either sign of the arccosine of the observed normalized entry. Reflection permits fixing the first sign, leaving at most $2^{N-2}$ candidates. Guessing the remaining signs uniformly gives the claimed guarantee, even when candidates coincide. If only tree edges are revealed and all these normalized entries are zero, adjacent vectors alternate between two perpendicular lines. With the root and its first neighbor fixed, the other $N-2$ signs give distinct Gram matrices, since inner products with the fixed basis distinguish them. Their transcript is identical. This proves sharpness. In either connectedness case a disconnected graph hides a continuous relative rotation of one component, by taking all vectors initially equal.
+
+In the last two rows, let $ij$ be missing and put all other vectors on the first axis. In the real case keep $i$ fixed on the second axis and rotate $j$ in the plane of axes two and three. In the complex case vary a relative phase on the second axis. Only the missing pair changes. An answer distribution on this common transcript can have atoms at only countably many of the distinct matrices. Exact recovery therefore fails with probability one on some input. The same argument applies to the component rotations. A complete graph supplies every entry. All constructions may decline on inconsistent replies and use only measurable operations.
+\end{proof}
+
+For a random nonadaptive pattern in either complete-graph case, each pair must be revealed with probability at least $\rho$ under (C). Indeed, there are finitely many patterns missing that pair. In the family just constructed choose one matrix outside the countable union of their atoms. Summing the resulting inclusion bounds gives, for $N\ge2$,
+\[
+ \rho\ \le\ 1-\frac{\binom{N-k}{2}-e'}{\binom N2}.
+\]
+The individual bounds concern a pattern drawn independently of the input. Adaptive observation can change the distribution of the pattern with the replies.
+
+\begin{theorem}[One pair left unread]\label{thm:lastpair}
+Let $N\ge2$, $0\le k\le N-2$ and $e=\binom{N-k}{2}-1$. Choose a possibly random observation pattern before receiving any replies. For the rank-at-most-$r$ family, with no additional risk constraint, the largest uniform correct coverage is
+\[
+             1-\frac{M}{\binom N2}.
+\]
+Here $\gamma=1/2$ over $\R$ and $\gamma=1$ over $\C$. For $r=N$ take $M=\binom N2$. For $r<N$ put
+\[
+ F(p,1)=\binom{p+1}{2},\qquad F(p,h)=\binom p2+{\bf1}_{\{h=2,\ p\ge2\}}\quad(h\ge2),
+\]
+\[
+ M=\max\left\{\gamma F(r,N-r),
+         \binom{r-1}{2}+\gamma F(1,N-r)\right\}.
+\]
+\end{theorem}
+\begin{proof}
+In this proof a loss of correct coverage means either an incorrect answer or abstention. For rank $s<N$ we first obtain the loss count
+\[
+      M_s=\max_{0\le t<s}\left\{\binom t2+\gamma F(s-t,N-s)\right\}.
+\]
+For full rank use $M_N=\binom N2$. We show the optimal loss is $\max_{1\le s\le r}M_s/\binom N2$ and simplify the maximum at the end.
+
+\paragraph{Achievability.}
+Leave a uniform random pair unread by choosing the $k$ columns outside it and reading the remaining required pairs. Normalize the Gram vectors to unit length. Project the two endpoints onto the span of all other vectors. The known Gram entries determine the inner product of the projections and the two residual lengths by the Gram pseudoinverse. If either length vanishes the pair is determined. Add the known inner product of the projections when reconstructing the entry. Otherwise in the real case guess either sign of the product of the lengths with equal probabilities for the residual inner product. In the complex case one may abstain here. Issue only valid reconstructions of rank at most $r$.
+
+For a fixed matrix of rank $s$, the probability of losing correct coverage on a given pair is one for independent residuals and $\gamma$ for two nonzero dependent residuals. For $s=N$ this gives $M_N$. Otherwise take a basis of the relation space among the vectors as columns of an $N$ by $h$ matrix, $h=N-s$. Its two rows record the possible coefficients on the pair in all relations. The image of this two-row restriction is the kernel of the $2$ by $2$ residual Gram matrix. Indeed, a dependence modulo the other vectors can be completed to a relation, and projection gives the converse. Thus the two loss cases correspond respectively to two zero rows and to two nonzero proportional rows. With exactly one zero row, one residual vanishes. With two independent rows, both residuals vanish.
+
+Let $t$ rows vanish and let the nonzero proportionality classes have sizes $a_j$. Write $p=s-t$. There are $p+h$ nonzero rows spanning dimension $h$. For $h=1$ they form one class. For $h\ge2$ with at least $h+1$ classes, convexity gives $\sum_j\binom{a_j}{2}\le\binom p2$. With exactly $h$ classes each has size at least two, since a singleton would give a relation supported at one vertex by annihilating the other classes. Strictly positive lengths forbid this. These facts also imply $p\ge1$. In the last case $p\ge h$ and
+\[
+       \sum_j\binom{a_j}{2}\le\binom{p-h+2}{2}+h-1\le F(p,h).
+\]
+For $h\ge3$ the last inequality follows at $p=h$ from $h(h-3)\ge0$ and the difference increases with $p$. This proves the guarantee.
+
+\paragraph{Converse.}
+Fix $s,t$ and use orthogonal blocks. A block of size $a$ in dimension $b$ consists of $a$ independent uniform unit vectors in that dimension. Use $(t,t)$ when $t>0$. For $h=1$ add $(p+1,p)$. For $h\ge2$ add $(p,p-1)$ and $(h,1)$ when $p\ge2$, or just $(h+1,1)$ when $p=1$. For $s=N$ use only $(N,N)$. Randomly permute the vertices before rescaling to the known diagonal.
+
+Each block spans its indicated dimension almost surely. Every allowed pattern misses at least one pair. Reveal everything except one such pair and even disclose the block labels and the other vectors. In a block of size equal to its dimension, the two residual directions in the remaining plane are independent uniform directions, so their inner product has no atoms. With one extra vector in the block, the residual space is a line and the missing sign or phase costs at least $\gamma$. These conditional laws hold given the projections, with nonzero lengths almost surely. Counting these pairs and averaging over the permutation gives the claimed lower bound on loss for every independent pattern. Averaging over tapes proves the converse.
+
+\paragraph{Simplification.}
+For $r=N$ the full-rank bound is decisive. Suppose $r<N$. For fixed $t$ the parameter $p=s-t$ increases and $h=N-s$ decreases as $s$ rises to $r$. Neither change decreases $F$. For $s=r$ the objective is convex in $t$ unless $h=2$. In that case it is convex through $t=r-2$ when $r\ge2$. That extra endpoint gives $\binom{r-2}{2}+2\gamma$, dominated by $t=r-1$ if $r\ge4$ and by $t=0$ otherwise. For $r=1$ the only choice is $t=0$. This proves the formula for $M$.
+\end{proof}
+
+For $N=12$, $r=5$, $k=2$, adaptive observations attain certainty at $24$ entries. Even at $44$ entries, the best nonadaptive correct coverage is $10/11$ over $\R$ and $28/33$ over $\C$. For any $r\ge2$ Theorem~\ref{thm:lastpair} gives positive loss with one pair missing. Thus certainty for nonadaptive observations requires all pairs, since fewer observations can always be padded to this comparison.
+
+\subsection{Many unread pairs in rank two}
+Take $N\ge5$, $r=2$ and a nonadaptive pattern, possibly randomized. Write $\rho_{\max}$ for the maximum uniform correct coverage, with no additional constraint on risk. Write
+\[
+ M=\binom N2,\qquad
+ t=\max\left(0,\binom{N-k}{2}-e\right),\qquad
+ \gamma_{\mathbb R}=\tfrac12,\quad \gamma_{\mathbb C}=1 .
+\]
+Here $0\le k\le N$, and $t$ is the smallest possible number of unread pairs.
+
+Put $t_3=\binom{N-3}{2}$ and $t_2=\binom{N-2}{2}$.
+
+\begin{theorem}[Nonadaptive correct coverage in rank two]\label{thm:many}
+Let $\gamma$ be the indicated field constant. Then $\rho_{\max}\le 1-\gamma t/M$.
+\begin{enumerate}
+\item There is equality over both fields whenever $N-\max(k,1)$ is partitioned into block sizes $b_i\le\lfloor(N-1)/2\rfloor$ with $t\le\sum_i\binom{b_i}{2}$.
+\item Over $\mathbb C$, $\rho_{\max}=1-t/M$ for $t\le t_3$. For $k=2$ and $t_3<t\le t_2$ the value is $1-(t+1)/M$. The latter formula also holds at $k=1$, $t=t_2$.
+\end{enumerate}
+\end{theorem}
+In particular the complex formula is complete for $k\ge2$. With exactly two columns the extra loss occurs at $e<N-3$, when the remaining $N-2$ vertices cannot be connected by the entry queries.
+
+\begin{proof}
+\emph{The common bound.}
+Over either field maximum coverage is at most $1-\gamma t/M$. Some pair has omission probability at least $t/M$. Put its two normalized vectors on one line and all others on an orthogonal line. If the pair is omitted, its relative sign is hidden over the reals. Averaging over both signs costs half this probability. Over the complex numbers use $m$ equally spaced phases and let $m$ increase, giving the full cost. This argument uses a finite input average for every $m$.
+
+\paragraph{A range attaining the bound over both fields.}
+Reserve $a=\max(k,1)$ anchors, and partition the other $N-a$ positions into blocks of sizes $b_i\le h=\lfloor(N-1)/2\rfloor$. Then
+\[
+          \rho_{\max}=1-\gamma t/M
+             \qquad\text{if}\qquad t\le\sum_i\binom{b_i}{2}.
+\]
+Filling blocks of size $h$ first maximizes this range by convexity. In particular, for fixed $k$ it covers a fraction tending to $1/2$ of all pairs as unread pairs.
+
+Hide any $t$ pairs inside the blocks. Relabel the entire design uniformly and read everything else, using the $k$ columns at the anchors. For $k=0$ the anchor is read by entries. On a fixed input project the normalized rays onto the first anchor line. All projections and residual lengths are known. Write $S$ for the vertices with nonzero residuals. The residuals lie on one line and the observed residual products synchronize their signs or phases within each connected component on $S$. With $c\ge1$ components the loss is at most $\gamma(c-1)$. Over the reals guess $c-1$ relative signs uniformly. Over the complex numbers one can abstain if disconnected. Empty $S$ costs nothing.
+
+If disconnected, all of $S$ lies in a single block. The anchor line thus contains more than $N/2$ vertices. Unless such a line exists on the fixed input the loss vanishes. Otherwise take $S$ now to be its fixed complement of size $s$. Only $2\le s\le h$ can contribute. Every failed pattern uses this same complement. Separating $c$ components requires at least $(c-1)(s-c/2)\ge s(c-1)/2$ hidden edges on $S$, by making one component as large as possible. Each hidden edge lands in $S$ with probability $\binom s2/M$, and, given this, the other $s-2$ vertices must land in its block, with probability at most $2^{2-s}$. The expected loss is therefore at most
+\[
+    \gamma\,\frac{2t}{s}\frac{\binom s2}{M}2^{2-s}
+     =\gamma\,\frac{t}{M}(s-1)2^{2-s}\le\gamma\,\frac{t}{M}.
+\]
+All reconstructions use a fixed basis convention and finite graph operations. One can decline on inconsistent replies.
+
+\paragraph{A wider complex range.}
+The following construction needs at least three fully observed rows, which can be obtained using columns or individual entries. For $t\le t_3$ assume $t>0$, choose the least $b$ with $t\le\binom b2$, and put $q=N-b\ge\max(3,k)$. Uniformly relabel a design hiding $t$ pairs inside one block of size $b$. Use $k$ columns outside it. The $q$ outside rows are fully known. If they span the plane, reconstruction is exact. If they lie on one line, at most one off-line vector also causes no difficulty. If a line class has size $N-2$, only that class could contain all outside positions, and its two outliers can cause loss only if their mutual pair is hidden.
+
+Otherwise the only case left has all line sizes $a_i\le N-3$. By convexity of integer binomial coefficients the loss is at most
+\[
+ \frac{\sum_i\binom{a_i}q}{\binom Nq}
+ \le\frac{\binom{N-3}q+\binom3q}{\binom Nq}
+ \le\frac{\binom{b-1}2+1}{M}\le\frac tM .
+\]
+Indeed the first numerator term divided by $\binom Nq$ is $b(b-1)(b-2)/(N(N-1)(N-2))$. The second vanishes except at $q=3$, when it contributes at most $1/M$. For $N=5$ the displayed concentration into sizes $2,3$ is a valid relaxation.
+
+\paragraph{Why one extra unit is necessary with two columns.}
+For $k=2$ and $t>t_3$ put $b=N-2$. Then $e=\binom b2-t<b-1$. Choose a uniform pair to form a small class on one line and put all others on the orthogonal line. Multiply each normalized vector by an independent uniform $m$th root of unity. On each fixed tape pad to two columns if necessary, giving the decoder extra observations it may ignore. At least $t$ choices of the small class have their mutual pair hidden. One additional visible choice consists of the two column vertices themselves. On that choice the graph on the large class has at most $e$ edges and is disconnected. In each bad case rotating one component preserves all replies and produces $m$ distinct matrices of equal conditional weight. Thus loss is at least $(1-1/m)(t+1)/M$ on average. Let $m$ increase.
+
+This lower bound on loss also holds at $k=1,t=t_2$. After padding the column the remaining graph has $N-1$ vertices and at most $N-2$ edges. Some vertex can be deleted leaving a disconnected graph. In a tree use an internal vertex. In a disconnected graph delete from a nonsingleton component if possible, and otherwise delete any vertex. Take that vertex and the column vertex as the extra visible pair.
+
+\paragraph{Achieving the extra unit.}
+Take two uniformly chosen column vertices and observe $e$ internal edges on the other $b=N-2$ slots with uniformly random labels. When the columns span, recover exactly. When they are parallel, synchronize the off-line residuals on the observed graph as before. If a line has at least $N-1$ vectors, recovery is exact. If a line has $b$ vectors, loss requires either the outlier pair to be unread or both outliers to be the columns. This costs at most $(t+1)/M$.
+
+Suppose all line classes have size at most $b-1$. Count losses in units of $1/M$ by summing the conditional failure probabilities over the possible column pairs. Only parallel pairs contribute. By convexity their number is at most $\binom{b-1}2+3$, enough for $t\ge\binom{b-1}2+2$. At the remaining value $t=\binom{b-1}2+1$ the internal budget is $e=b-2$. Use a star with $b-2$ leaves and one isolated vertex.
+
+If a class has size $b-1$, then whenever the two columns come from it, its three outliers occupy uniform slots. They are connected if they occupy the center and two leaves. For $b\ge5$ this saves at least one unit from the preceding count, since
+\[
+        \binom{b-1}2\frac{\binom{b-2}2}{\binom b3}
+           =\frac{3(b-2)(b-3)}{2b}\ge1.
+\]
+If all classes instead have size at most $b-2$, the count for $b\ge6$ is bounded by
+$\binom{b-2}2+6\le\binom{b-1}2+2$. At $b=5$ the largest count with classes of size at most three is six. At $b=4$ only two classes of size three can exceed five, and each saves $3/4$ by the same star calculation. At $b=3$ the bound of two parallel pairs suffices. This proves the second formula.
+
+The same two-column construction is legal for $k=0,1$ when $t_3<t\le t_2$ by simulating missing columns through individual entries. Hence the gap between the bounds on coverage there is at most $1/M$. At $k=1,t=t_2$ the preceding converse proves equality with the smaller value.
+
+\end{proof}
+
+\paragraph{Example.}
+With $N=12$, $r=k=2$ over the complex numbers there are $66$ pairs and $45$ pairs outside the columns. At zero, eight and nine extra entries the optimal correct coverages are respectively $20/66$, $28/66$ and $30/66$. The ninth entry crosses the connectivity threshold. Under the rank-two input promise an adaptive method can take a second column outside the line of the first whenever such a column is needed. The diagonal and the first column identify one by a positive residual length.
+
+\subsection{Two line classes suffice}\label{sec:twolines}
+
+Keep $N\ge5$, rank at most two, and nonadaptive correct coverage with no further risk constraint. Take $k\ge2$ columns. Write $m=N-k$ and cap $e$ at $\binom m2$. Pad the design to $k$ columns and $e$ pairs on the remaining positions. If $m\le1$ recovery is certain. Otherwise let $H$ range over graphs of order $m$ with $e$ edges.
+
+For a uniform $s$-set of vertices let $L_H(s)$ be the mean of $g(c)$, where $c$ is the number of components of its induced graph. At $s=0,1$ take loss zero. For $c\ge1$ take
+\[
+  g_{\mathbb R}(c)=1-2^{1-c},\qquad
+  g_{\mathbb C}(c)=\mathbf 1_{\{c\ge2\}},\qquad
+  F_H(a)=
+  \begin{cases}\binom ak L_H(N-a)&a\ge k,\\0&a<k.\end{cases}
+\]
+Then the exact loss is the finite linear program
+\[
+ 1-\rho_{\max}=
+   \min_{\pi}\max_{1\le a\le\lfloor N/2\rfloor}
+   \frac{\sum_H\pi_H\big(F_H(a)+F_H(N-a)\big)}{\binom Nk}
+\]
+with $\pi$ a probability distribution on graphs. One may use isomorphism representatives. This can still be a large program. For $s\ge1$ the conditional success probabilities are coefficients of the subgraph component polynomial of Tittmann, Averbouch and Makowsky \cite{tam}. With $Q(H;x,y)=\sum_{S\subseteq V(H)}x^{|S|}y^{c(H[S])}$ they equal
+\[
+      \frac{2[x^s]Q(H;x,1/2)}{\binom ms}\quad\text{over the reals},
+      \qquad
+      \frac{[x^s y]Q(H;x,y)}{\binom ms}\quad\text{over the complex field}.
+\]
+The optimization couples different subset sizes because the design is chosen before the input is known.
+
+\emph{Why these payoffs suffice.}
+Permute the entire design uniformly. If the columns span the normalized rays, completion is exact. Otherwise they occupy one line. The residual products synchronize the off-line rays within each component as before. Guess relative signs uniformly over the reals or abstain when disconnected over the complex field. For parallel-line class sizes $a_i$ the loss is at most $\sum_i F_H(a_i)/\binom Nk$. The labels of the off-line set are uniform conditional on the anchor class.
+
+For $s\ge3$ delete one uniform vertex from a uniform $s$-set. Deleting a nonisolated vertex cannot lower the component count. When $c=2$ at most one isolate can lower the loss. When $c\ge3$ the complex loss cannot drop, and the sum of positive real drops is at most $c\,2^{1-c}\le1-2^{1-c}$. Thus in either field
+\[
+                (s-1)L_H(s)\le sL_H(s-1).
+\]
+Unless all sizes are one, hold a largest class of size at least two aside at each step. While at least three classes remain, merge the two smallest $x,y$. Put $z=x+y\le\min(2N/3,N-2)$. For $B(a)=\binom ak(N-a)$ we have $B(z)\ge B(x)+B(y)$. At $k=2$ the difference is $xy(N+1-3z/2)$. For $z\ge k$ divide by $\binom zk$ and use that both binomial ratios on the right decrease with $k$. For $z<k$ all terms vanish. Multiplying by the nondecreasing factor $L_H(N-a)/(N-a)$ for $k\le a\le N-2$ proves the same merge inequality for $F_H$. The merges work simultaneously for every graph. A single class or all singletons costs zero. Thus the maximum displayed above bounds the loss of the permuted design.
+
+\paragraph{Matching inputs.}
+Place two orthogonal line classes of sizes $a,N-a$ uniformly at random. Give their normalized vectors independent uniform signs or independent uniform $q$th roots of unity. Even disclosing the classes, when all columns are in one class the other class has $c$ observed components. Independent rotations of these components preserve every reply. Modulo a common rotation this leaves $q^{c-1}$ equally likely distinct Gram matrices, with $q=2$ over the reals. Thus every fixed design pays the stated loss, using a limit of finite averages over the complex field. The same $a$ tests a mixture of designs. This proves the formula.
+
+\paragraph{A star is optimal for sparse observations.}
+For $0\le e\le m-1$ a star with $e$ edges and the remaining vertices isolated maximizes $P_s=1-L_H(s)$ for every $s$ at once. For $s\ge2$ the two maximal values are
+\[
+ P_s^{\mathbb R}=\frac{\binom ms+
+  \displaystyle\sum_{j=1}^{s-1}\binom ej\binom{m-j-1}{s-j-1}}
+       {2^{s-1}\binom ms},
+ \qquad
+ P_s^{\mathbb C}=\frac{\binom e{s-1}}{\binom ms}.
+\]
+Indeed the subsets of a spanning forest give $2^{s-c}$ different forests. Every nonempty $j$-edge forest uses at least $j+1$ vertices, so it appears on at most $\binom{m-j-1}{s-j-1}$ sets. Count the empty forest separately. For complex inputs count one spanning tree per connected set instead. Every nonempty subset of star edges spans exactly one more vertex than its edge count and every induced subgraph is a forest. This gives both equalities. For the connected-set optimum for spanning trees see the result of Stivaros reported in \cite[Section 3.1]{gjl}. The real payoff also counts disconnected sets with a weight depending on their component count. For $N=12$, $k=2$ and $e=9$ the real value is $39937/56320$, with a worst split of three against nine. The no-entry value is $2275/4224$, with four against eight.
+
+\paragraph{How many extra entries change the leading term?}
+Over the reals fix $k\ge2$, put $L=\log_2 N$ and let $u=m-1-e$ in the star range. As $N$ grows,
+\[
+     uL/(m-1)\longrightarrow b\in[0,\infty]
+       \quad\Longrightarrow\quad
+     N\rho_{\max}/L\longrightarrow k+\exp(-b/2),
+\]
+where $\exp(-\infty)=0$. To see this, condition on the hub. For $s\ge1$,
+\[
+ P_s=(1-s/m)2^{1-s}+(s/m)\,\mathbf E\,2^{-X},
+\]
+where $X$ counts isolates in $s-1$ draws without replacement from the $m-1$ nonhub positions. For $s=O(L)$ the expectation differs from $(1-u/(2(m-1)))^{s-1}$ by $O(L^2/m)$, the collision bound with replacement.
+
+Take the smaller class size $s=\lceil L\rceil$. Mixed columns have probability $ks/N+O((s/N)^2)$, and all columns in the small class cost $O((s/N)^2)$ in probability. Substitution gives the upper limit. At a minimizing size $s\le N/2$, the first two columns are mixed with probability at least $s/N$, so $s=O(L)$. The first term of $P_s$ rules out a subsequential limit $a=s/L<1$. For $s/L\to a\ge1$, the mixed event and the hub term alone give scaled lower limit $ka+a\exp(-ba/2)$. This increases with $a$ since its derivative is at least $k-\exp(-2)$ for finite $b$. The infinite case is immediate. Thus every minimizing smaller class has $s/L\to1$, and the change in leading coefficient occurs within order $N/\log N$ entries of a full star.
+
+\subsection{Dense real designs}\label{sec:dense}
+Continue with $k\ge2$ and real rank at most two. Let $g(s)=1-2^{1-s}$ for $s\ge1$. We can view the observation graph as $H$ together with $k$ universal vertices for the columns. Write $B_s$ for the mean loss $g(c)$ on a uniform $s$-set in this enlarged graph. Then
+\[
+ B_s=\frac{\binom ms}{\binom Ns}L_H(s)
+\]
+with zero for $s>m$, and the two-line loss is $B_s+B_{N-s}$. We first solve a finite range starting at asymptotic density $3/8$ of the residual pairs. Two- and three-row tests determine the answer there.
+
+\begin{theorem}[Real pair and triple formula]\label{thm:dense}
+For $e\ge\lfloor m^2/4\rfloor$ the optimal loss is $t/(2M)$. Below this budget write
+\[
+ e=a(m-a)+r,\quad b=m-1-a,\quad q=b-a,\quad 0\le r<q,\quad d=q-r .
+\]
+Here $a$ is the largest integer at most $m/2$ with $a(m-a)\le e$. If $a\ge\max(2,\lceil(m-1)/4\rceil)$, put
+\[
+ D_*=\min\{r(m-1-r+2a),\,d(m-1-d)\}.
+\]
+Then
+\[
+ 1-\rho_{\max}=\max\left\{\frac{t}{2M},
+ \frac{6\binom m3-3e(m-2)+D_*}{8\binom N3}\right\}.
+\]
+Use a uniformly relabeled $K_{a,b}$ and one extra vertex. For $3r\le q$ join it to all $a$ vertices of the first side and $r$ of the second. Otherwise join it only to $b-d$ vertices of the second side.
+\end{theorem}
+\begin{proof}
+At or above the balanced cut the two parts of sizes $\lfloor m/2\rfloor,\lceil m/2\rceil$ meet the block condition of Theorem~\ref{thm:many}. Now work below it. A pair gives $B_2=t/(2M)$. For a triple in $H$ with $j$ edges the loss is $(3-j-\mathbf1_{\{j=2\}})/4$. If $D$ counts one-edge triples plus three times the number of triangles, summing gives
+\[
+ 8\binom N3 B_3=6\binom m3-3e(m-2)+D.
+\]
+This weights triples differently from counting connected triples. Complete bipartite comparisons for the latter go back to Stivaros, as discussed in \cite[Section 4.2]{gjl}. See also \cite{lmr} for induced subgraph densities at fixed edge density.
+
+\paragraph{Minimizing the weighted triple count.}
+Let $S$ count triples with an odd number of edges. Changing a graph by the symmetric difference with a cut preserves this parity. We use the classical switching argument \cite{mw}. Put $f(z)=z(m-1-z)$ and let $\ell$ be the fewest edge changes taking $H$ to a complete bipartite graph on its vertices, allowing an empty part. Then
+\[
+              S\ge f(\ell),\qquad 3S\ge m\ell .
+\]
+Indeed the $\ell$ changes give $\ell(m-2)$ incidences with triples. A triple containing two or three changes costs two incidences in passing to odd counts. There are at most $\binom\ell2$ such triples. For the second bound take the cut between the neighbors of each vertex and the rest. Disagreements with that cut count exactly the odd triples through the vertex.
+
+Our two designs differ from cuts by a star of $r$ additions or $d$ deletions, respectively. In each case the first counting inequality for that edit set is exact. The additions create $ar$ triangles, while the deletion graph has none. As $D=S+2\,\#\{\text{triangles}\}$, these give the two displayed candidates. They cross at $r=q/3$, so $D_*\le f(u)$ for $u=2q/3\le(m-1)/3$.
+
+If $\ell\ge u$, the first bound through $\ell=m-1-u$ and the second thereafter give $D\ge f(u)$. Otherwise a nearest cut cannot have fewer than $a(m-a)$ edges, since the preceding cut size is smaller by $q+2$. A larger cut requires $\ell\ge d$ and gives $D\ge f(d)$. At the same cut size let $A=r+B$ edges be added and $B$ deleted. Each added edge has at least $a-B$ surviving common neighbors in the opposite part. The resulting triangles are distinct. Consequently
+\[
+ D\ge f(r+2B)+2A(a-B)
+   =r(m-1-r+2a)+2B(m-1+a-3A)\ge D_* ,
+\]
+since $A\le\ell<u$. Both lower bounds survive mixing.
+
+\paragraph{Larger sets.}
+Each proposed graph stays connected after one vertex deletion. Thus $B_{N-2}=B_{N-3}=0$. A mixed set meeting both core parts has connected core and can fail only if the extra vertex is isolated. That vertex has at most $b$ nonneighbors in the core. Hence
+\[
+ B_s\le U_s=
+ \frac{g(s)\left[\binom{a+1}s+\binom{b+1}s\right]
+                   +\tfrac12\binom b{s-1}}{\binom Ns}.
+\]
+For $s\ge4$ the successive ratios of the first terms are at most $(15/14)(3/4)$ and that of the last at most $(5/4)(3/4)$, since $(b+1)/N\le3/4$. Zero terms stay zero. For $4\le s\le N/2$ it suffices to bound $M(U_4+U_{\lceil N/2\rceil})$. Each fixed-index term in these units decreases weakly with $N$, so take $N=m+2$. We claim this sum is at most $J=[\binom{a+1}2+\binom b2]/2\le t/2$.
+
+For $w=m-1\ge128$ set $x=a/w$. Using $\binom{v+1}4\le v^4/24$ and $[x^4+(1-x)^4]/[x^2+(1-x)^2]\le41/80$ on $[1/4,1/2]$ gives
+\[
+ \frac{M U_4}{J}\le
+ \frac{(7/4)(a^4+b^4)+4b^3}{mw(a^2+b^2+a-b)}
+ \le\frac{287/320+27/(8w)}{1-2/w}.
+\]
+Even after multiplication by $1+(15/16)^{62}$ this is less than one. The remaining finite check uses only the displayed binomials. For $m=6,\ldots,128$ and $a=\lceil(m-1)/4\rceil,\ldots,\lfloor(m-2)/2\rfloor$, substitute $N=m+2$ and cross multiply $M(U_4+U_{\lceil N/2\rceil})\le J$. All comparisons pass. The accompanying exact check reproduces this loop. This proves the claim.
+\end{proof}
+
+For instance, when $m=40$ the changes at $e=301$ and $e=313$ both start from the same core with $a=10,b=29$. At the former budget the extra vertex meets both sides. At the latter it meets only the larger side. Increasing the budget can change which entries should be read.
+
+\paragraph{How many columns make every entry budget pair-optimal?}
+In fact, for $N\ge5,\ k\ge2$, the following are equivalent:
+\begin{enumerate}
+\item At $e=0$ the optimal loss is $t/(2M)$.
+\item At every $e$, \emph{every} graph of $e$ residual edges attains $t/(2M)$ after uniform labeling and optimal decoding.
+\item $k\ge3$, $3k\ge N-2$ and $(N,k)\ne(11,3)$.
+\end{enumerate}
+
+To see necessity take the empty residual graph. For $k=2$ the split $2,N-2$ costs more than the pair bound because the complementary term is positive. For $m\ge3$ the ratio of $B_3$ to the pair bound is $3(m-2)/(2(N-2))$. This forces $3k\ge N-2$. At $(11,3)$ equality in this test still leaves positive loss on the other side.
+
+For sufficiency suppose $t>0$. If an induced $s$-set has $c$ components then at least
+\[
+ (c-1)(s-c/2)\ge 2(s-1)g(c)
+\]
+pairs are missing. The first count places all but one vertex per component in the largest one. The inequality follows at $s=c$ and then by comparison of slopes. Only sets avoiding the $k$ columns matter. Counting extensions of each missing pair now gives, for $s\ge2$,
+\[
+ \frac{B_s}{t/(2M)}\le f_s=\frac{s\binom{N-s}k}{2\binom{N-2}k}.
+\]
+Splits with a singleton cost zero. For $k=3$ the maxima of $f_s+f_{N-s}$ over $3\le s\le N/2$ at $N=6,\ldots,10$ are $3/4,4/5,7/8,33/35,1$. For $k\ge4$ sizes two and three already suffice for their splits. On $4\le s\le N-4$ the sequence $f_s$ is convex, since the forward second difference of its numerator is
+\[
+ s\binom{N-s-2}{k-2}-2\binom{N-s-2}{k-1}\ge0
+\]
+by $s(k+1)\ge2(N-k)$. It suffices to check $f_4+f_{N-4}$. Here $f_4\le 8/9$ and the second term vanishes unless $k=4$, when it is at most $1/14$ for $N\ge9$. At $N=8,k=4$ the sum is $4/15$. This proves sufficiency, including $t=0$ by full observation.
+
+\subsection{One real design for all entry budgets}\label{sec:limits}
+Continue to maximize nonadaptive correct coverage over the reals, without an additional risk constraint. We now allow $k\ge2$ to vary with $N$. A single rule will work along every budget sequence. The exact finite formula above can make a different rounding choice between two cuts.
+
+\paragraph{The design.}
+Choose the $k$ columns and residual graph together by uniform relabeling. Up to the balanced cut, take the largest $j\le m/2$ with $j(m-j)\le e$. Observe all cross pairs of the cut of sizes $j,m-j$. Spend the remaining $e-j(m-j)$ entries on a star inside the larger part. This fits since below balance the remainder is less than $m-2j-1$. At or above balance use the balanced cut and pad arbitrarily. Decode as in Section~\ref{sec:twolines}. Write $\rho_{\mathrm{cut}}$ for its worst correct coverage. For $m\le1$ just recover exactly.
+
+\begin{theorem}[Real budgets]\label{thm:allbudgets}
+For $N\to\infty$ and arbitrary admissible budgets,
+\[
+   \frac{\rho_{\mathrm{cut}}}{\rho_{\max}}\longrightarrow1,
+   \qquad
+   \frac{1-\rho_{\mathrm{cut}}}{1-\rho_{\max}}\longrightarrow1
+\]
+on the indices with nonzero denominators. For every $N\ge5$ the rule is exactly optimal at every cut budget $e=j(m-j)$, simultaneously in $k$ and $0\le j\le m/2$.
+
+Write $p_m=e/\binom m2$ for $m\ge2$ and set $p_m=0$ otherwise. If $m/N\to a$ and $p_m\to p$, the limiting optimal loss is
+\begin{equation}\label{eq:allbudgets}
+ \lim(1-\rho_{\max})=
+ \begin{cases}
+    \displaystyle\sup_{s\ge2} a^s b_s(p),&0\le p\le1/2,\\
+    a^2(1-p)/2,&1/2<p\le1,
+ \end{cases}
+ \qquad
+ \begin{aligned}
+   b_s(p)&=g(s)(x^s+y^s),\\
+   2xy&=p,\quad x+y=1,\quad x\le y
+ \end{aligned}
+\end{equation}
+where $s$ is integral and the roots are used only for $p\le1/2$. If $a>0$ and $ay<1$, stop at the first $s\ge2$ with $a b_{s+1}\le b_s$. This $s$ maximizes the display. Equality gives just one more maximizer, $s+1$.
+\end{theorem}
+
+We prove the theorem in stages. The test size $s$ is the size of the smaller line class in the two-line adversary. A fixed $s$ avoids the columns with probability $(m)_s/(N)_s$, using falling factorials. On the residual graph $H$ take $s$ independent uniform draws, retaining repeated vertices as distinct positions and putting no edges between copies of one vertex. Write $\widehat L_s$ for the expected $g(c)$ on the position graph. Its edge density parameter is
+\[
+       P_0=2e/m^2=(1-1/m)p_m.
+\]
+For $2\le s\le m$, $|\widehat L_s-L_H(s)|\le\binom{s}{2}/m$ by the probability of a repeated draw. An edit mass is the probability that a pair of independent draws sees different adjacency bits. Each undirected edge change contributes $2/m^2$.
+
+\paragraph{Two through five positions.}
+Suppose $P_0\le1/2$. The pair has $\widehat L_2=b_2(P_0)$. If $\sigma$ denotes the probability of an odd number of edges on three positions, the triple calculation in Theorem~\ref{thm:dense} gives $\widehat L_3\ge b_3(P_0)+\sigma/8$. Indeed the pointwise slack of $8g(c)\ge 6-3j$ on a triple with $j$ edges is one at $j=1$, three at $j=3$ and zero otherwise.
+
+On four vertices let $j$ count edges, $P$ count disjoint edge pairs, $A$ be the adjacency matrix and
+\[
+ R=\sum_{\{u,v\}\text{ a nonedge}}(A_{uw}-A_{vw})(A_{uz}-A_{vz})
+\]
+where $w,z$ are the other two vertices. For $c$ components we have
+\[
+ \tfrac87 g(c)\ge 1-j/3+P/6+R/6 .
+\]
+Indeed in increasing lexicographic order of the sorted degree sequences
+\[
+ 0000,\ 0011,\ 0112,\ 0222,\ 1111,\ 1113,\ 1122,\ 1223,\ 2222,\ 2233,\ 3333
+\]
+the slacks multiplied by $42$ are respectively $0,8,3,3,31,0,0,7,0,14,21$.
+
+Under independent sampling $\E j=6P_0$ and $\E P=3P_0^2$. Each product in $R$ has nonnegative mean conditional on its nonedge endpoints, by independence of the remaining positions. If $\eta_4$ is the probability of strictly positive slack, then $\widehat L_4\ge b_4(P_0)+\eta_4/16$.
+
+In fact $\sigma\le15\eta_4$. On six positions suppose every four-set has zero slack. The only possible degree sequences are $0000,1113,1122,2222$, so there is no triangle. Given an odd triple with edge $uv$ and isolated vertex $z$, each of the three remaining vertices must extend it to a four-vertex path. It therefore meets $z$ and exactly one of $u,v$. Two meet the same endpoint. They are nonadjacent and with $z$ and the opposite endpoint give $0112$, a contradiction. Take the union bound over the fifteen four-sets. This argument works on positions even when some of their underlying vertices coincide.
+
+\emph{A five-vertex inequality.}
+The next test uses a signed correction built from products with a common ordered triple, in the spirit of flag algebras \cite{flag}. Its slack also detects distance from a cut. On five vertices let $j$ count edges and $P$ count unordered disjoint edge pairs. Write $I$ for the indicator that the graph is not complete bipartite, allowing an empty part. Then
+\begin{equation}\label{eq:five}
+                  192g(c)\ge 180-45j+15P+R_5+I .
+\end{equation}
+To compute $R_5$, sum over all $120$ orders $(u,v,w,x,y)$ of the vertices. The summand is zero if $uw$ or $vw$ is an edge. Otherwise for $z=x,y$ look up the three entries below using the bits $(A_{uz},A_{vz},A_{wz})$ of the adjacency matrix. Use the indicated summand.
+\[
+\begin{array}{c|rrrrrrrr}
+ &000&001&010&011&100&101&110&111\\ \hline
+ f&0&0&1&1&-1&-1&0&0\\
+ h&0&0&1&-1&1&-1&1&0\\
+ k'&1&1&0&0&0&0&-1&0
+\end{array}
+\qquad
+\begin{cases}
+ 6 f_x f_y,&A_{uv}=0,\\
+ 3 f_x f_y+h_x h_y+2 k'_x k'_y,&A_{uv}=1 .
+\end{cases}
+\]
+Here is a finite verification of \eqref{eq:five}. Run through the $2^{10}$ edge subsets. Count how many of the $15$ possible disjoint pairs are present and compute $R_5$ from the table. Let $2T$ count the binary vertex labelings constant on every edge, so $T=2^{c-1}$. Test the cut property by labeling each vertex by its adjacency to the first and comparing label differences with all edge bits. A cut is determined by which vertices are opposite the first one. Compute
+\[
+             \frac{192(T-1)}{T}-180+45j-15P-R_5 .
+\]
+On the $16$ cuts the result is zero. Among the other $1{,}008$ graphs the minimum is one, attained $120$ times. The accompanying code gives this enumeration. The formal proof counts components by reachability and groups the four orders obtained by swapping $u,v$ or $x,y$. Both swaps preserve the products.
+
+For independent draws $\E j=10P_0$, $\E P=15P_0^2$ and $\E R_5\ge0$ by conditioning on the first three positions in each order. A cut has no odd triple. Thus $\widehat L_5\ge b_5(P_0)+\sigma/192$. In all three estimates $\sigma$ itself bounds the edit mass to some cut from above. In fact the cut between the neighbors of a random vertex and the rest has expected edit mass exactly $\sigma$.
+
+For later finite comparisons it is useful to record a version of the five-position bound without replacement.
+For a uniform ordered sample without replacement from $H$, fix the first three vertices. The remaining two come from $M=m-3$ vertices. For any row $a=f,h,k'$ of the table,
+\[
+ \E[a_xa_y\mid u,v,w]
+ =\frac{(\sum_z a_z)^2-\sum_z a_z^2}{M(M-1)}
+ \ge-\frac1{m-4}.
+\]
+The coefficients sum to at most six. Thus $\E R_5\ge-720/(m-4)$. For the edge terms $\E j=10p_m$ and $\E P\ge15p_m(p_m-4/m)$. Indeed draw two independent uniform pairs. Both are edges with probability $p_m^2$. Conditional on the first pair, the second intersects it with probability at most $4/m$. The probability of two disjoint edges is therefore at least $p_m^2-4p_m/m$, and the conditional probability of two edges given disjointness is at least this joint probability since we divide by a number at most one. Each of the $15$ matchings in the sample has that conditional law. For every $m\ge5$ this gives
+\[
+ L_H(5)\ \ge\ \tfrac{15}{16}(1-5p_m/2+5p_m^2/4)
+   +\frac{\Pr(I=1)}{192}-\frac1{192}\left(\frac{720}{m-4}+\frac{900p_m}{m}\right).
+\]
+The polynomial is $b_5(p_m)$ for $p_m\le1/2$ and remains defined if $p_m$ approaches $1/2$ from above.
+
+\subsection{A cut bound at all larger test sizes}\label{sec:bigtest}
+The missing ingredient is a lower bound at arbitrarily large $s$. Only a thin density range is needed for each $s$. The next lemma also applies to independent draws from a probability space with a symmetric measurable kernel $W$ valued in $[0,1]$. Given the draws, put independent edges between distinct positions with the indicated probabilities. Then $P_0=\E W(X_1,X_2)$, and edit mass to a cut means the mean absolute difference between $W$ and the cut indicator. For the original finite graph use its adjacency matrix and uniform vertex weights.
+
+\begin{lemma}[Small densities]\label{lem:bigtest}
+Let $s\ge6$ and $P_0\le2^{2-s}$. Cut at degree $t=47/100$, putting points of degree at least $t$ on the high side. If $\delta_H$ is the edit mass to this cut, then
+\[
+                    \widehat L_s\ge b_s(P_0)+\delta_H/1000 .
+\]
+\end{lemma}
+
+\begin{proof}
+Write $p=P_0=2x(1-x)$ with $x\le1/2$. The degree at $v$ is $\E W(v,X)$. Let $h$ be the mass of the high side and $l=1-h$. Write $U,T$ for the unconditional edge masses inside the low and high sides respectively, and $M$ for the missing mass from high to low in that order. Thus
+\[
+ \delta_H=U+T+2M,\qquad
+ p=2hl+U+T-2M,\qquad
+ ht\le p,\qquad U+2ht-h^2\le p.
+\]
+The last estimate counts the high degrees and uses $T\le h^2$. As $h\le p/t<t$, the small roots of the quadratic inequalities give
+\[
+ \begin{array}{c|cc}
+             &x\ \text{at most}&h\ \text{at most}\\ \hline
+  s=6        &0.0323&0.073\\
+  s\ge7      &0.016\,2^{7-s}&0.035\,2^{7-s}.
+ \end{array}
+\]
+For the second row substitute the two proposed bounds into $2x(1-x)$ and $2ht-h^2$ and use $2^{7-s}\le1$. All terminating decimals here are exact. Write $g=g(s)$ and $a_s=(s-1)/(2^{s-1}-1)$.
+
+\emph{All positions on one side.}
+For a sample with $J$ edges, write $r=s-c$ for the size of a spanning forest. The gain over the empty graph satisfies
+\[
+ \frac{g-g(c)}g=\frac{2^r-1}{2^{s-1}-1}
+ \le \frac{J}{s-1}\left[a_s+(1-a_s)\frac{J-1}{s-2}\right].
+\]
+For $1\le J\le s-1$ use $r\le J$ and the chord between $1$ and $s-1$ of the convex function $(2^u-1)/u=\int_1^2 z^{u-1}\,dz$. At $J=0$ both sides vanish and for $J\ge s-1$ the right side is at least one.
+
+Conditional on all draws being low, put $P=U/l^2$ and let $D$ denote the random degree within the conditional distribution. It is at most $b=t/l$. For two independent low draws we have
+\[
+    2\E D^2=\E[W_{12}(D_1+D_2)]\le bP+P^2/b
+\]
+since $(b-D_1)(b-D_2)\ge0$ and $W_{12}\le1$. Counting ordered pairs of distinct edges by whether they share a position gives
+\[
+ \E J=\binom s2 P,\qquad
+ \E[J(J-1)]=\binom s2\left[2(s-2)\E D^2+\binom{s-2}2 P^2\right].
+\]
+Thus the unconditional contribution to $\widehat L_s/g$ from this case is at least
+\[
+ l^s-\frac{s}{2}l^{s-2}U\eta,\qquad
+ \eta=a_s+(1-a_s)\left[\frac{t}{l}+\frac{U}{lt}+\frac{(s-3)U}{2l^2}\right].
+\]
+For all high draws use the simpler chord bound $J/(s-1)$ on the gain. The corresponding contribution is at least $h^s-(s/2)h^{s-2}T$, including zero when $h=0$.
+
+\emph{One high draw.}
+First omit all edges between low draws. Given the high point, the conditional probability $z$ of missing a low neighbor is at most $(1-t)/l\le530/927$. The number of missing leaves has distribution $\operatorname{Bin}(s-1,z)$, so the expected normalized loss on this star is
+\[
+          \frac{1-(1-z/2)^{s-1}}{g}\ \ge\ 1.470 z .
+\]
+Indeed the ratio to $z$ decreases in $z$ by concavity and increases in $s$ by comparison of geometric sums with ratios $1-z/2$ and $1/2$. Substitute $s=6,z=530/927$. Restoring a low edge reduces normalized loss by at most $1/(2g)$. Integrating over the high point and allowing all $s$ positions gives the lower contribution
+\[
+       s l^{s-2}\,1.470 M-
+       \frac{s}{2}l^{s-2}U\,\frac{(s-1)(s-2)h}{2gl}.
+\]
+Here the integral of $z$ over the high side is $M/l$ and the expected number of restored edges conditional on the side pattern is $\binom{s-1}2U/l^2$. Every remaining case contributes nonnegative loss.
+
+\emph{Comparison with a complete cut.}
+Set
+\[
+ F=\eta+\frac{(s-1)(s-2)h}{2gl},\qquad
+ R=\frac{(1-x)^{s-1}-x^{s-1}}{(1-h-x)l^{s-2}} .
+\]
+Apply the tangent at $x$ to $h^s+(1-h)^s$. Since $(x-h)(1-h-x)=(U+T)/2-M$, the excess $(\widehat L_s-b_s(p))/(sgl^{s-2})$ is at least
+\[
+       (R-F)U/2+[R-(h/l)^{s-2}]T/2+(1.470-R)M .
+\]
+We verify below that $R\le1.461$ and $F\le1.40$, and that $h\le x$ implies $R\ge0.87$ and $R-F\ge0.008$. For $h\le x$ the display is therefore at least $0.004\delta_H$ since $h/l<1/10$. For $h\ge x$ rewrite it as
+\[
+ (1.470-F)U/2+[1.470-(h/l)^{s-2}]T/2
+       +(1.470-R)[M-(U+T)/2].
+\]
+The last bracket is nonnegative. This also gives at least $0.004\delta_H$, using $\delta_H=2(U+T)+2[M-(U+T)/2]$. In either case $sgl^{s-2}\ge1$, as follows from the bounds on $l$ below.
+
+\emph{Checking the constants.}
+Since $(1-x)^{s-1}\le(1-x)^2\le1-x/l$, we have $R\le l^{1-s}$. For $s=6$ use $l\ge0.927$ and thereafter $l^{s-1}\ge1-(s-1)h\ge0.79$. This gives $R\le1.461$.
+
+When $s=6$ and $h\le z$, use $l\ge1-z$ in the denominators of $F$ and $U\le1/16-(0.94-z)h$ in the numerators. The resulting affine bounds are
+\[
+ \begin{array}{c|c}
+ z &\text{upper bound for }F\\ \hline
+ 0.073 & 0.80+8.20h\le1.40\\
+ 0.0323& 0.77+7.80h .
+ \end{array}
+\]
+If $h\le x$, use the second row. Factor $R$ as
+\[
+ \left[(1-x)^4-\frac{x^5}{1-x}\right]
+ \left[1+\frac{h}{1-x-h}\right]l^{-4}
+ \ \ge\ 0.876(1+5h+14h^2).
+\]
+Here the middle factor is at least $1+h$ and $l^{-4}\ge1+4h+10h^2$. Subtracting $0.77+7.80h$ leaves more than $0.008$ on $[0,0.0323]$, by evaluating the decreasing quadratic at the right endpoint.
+
+For $s\ge7$ use $a_s\le6/63$, $g\ge63/64$, $U\le1/32$ and $(s-3)U\le4/32$. If $h\le z\,2^{7-s}$ then $(s-1)(s-2)h\le30z$. For $z=0.035$ and $z=0.016$ respectively,
+\[
+ F\le \frac6{63}+\frac{57}{63}\left[
+ \frac{t}{1-z}+\frac{1/32}{(1-z)t}+\frac{4/32}{2(1-z)^2}\right]
+ +\frac{30z}{2(63/64)(1-z)}
+\]
+is below $1.22$ and $0.90$, respectively. The square bracket is below one, justifying the substitution for $a_s$. When $h\le x$ use $z=0.016$ and
+$R\ge(1-x)^{s-2}-x^{s-1}/(1-x)>0.91$ since $(s-2)x\le0.08$. This proves all the comparisons.
+
+We also record a stronger estimate for independent samples. For $s\ge8$ and $h\le x$ the last term of the bound on $F$ can use $21z$ in place of $30z$, since $(s-1)(s-2)2^{7-s}$ decreases from $21$. Thus $F<0.83$ at $z=0.016$, and $R>0.95$ since $(s-2)x\le0.048$. For $h\ge x$ we have $F\le1.22$ and $R\le1/0.79$. The two excess displays now give at least $0.05\delta_H$ in either case. In the second display use $(1.470-F)/2\ge0.125$ and $1.470-R>0.20$. Hence the independent-sample excess over $b_s(p)$ is at least
+\[
+       s g(s)(1-h)^{s-2}\delta_H
+       \begin{cases}
+           0.004 & s=6,7,\\
+           0.05 & s\ge8 .
+       \end{cases}
+\]
+\end{proof}
+
+\subsection{Finding the worst split and its effect on the design}\label{sec:split}
+We first prove the limit in Theorem~\ref{thm:allbudgets}. For $0<a\le1$, $0\le p\le1/2$ put $z=x/y$. The ratio of consecutive tests is
+\[
+     R_s=\frac{a b_{s+1}}{b_s}
+     =a\,\frac{2^s-1}{2^s-2}\,y\,\frac{1+z^{s+1}}{1+z^s}
+     \le a\,\frac{2^s-1}{2^s-2}\,y .
+\]
+If $s\ge3$ and $R_s\ge1$ then $x\le1/(2^s-1)$ and $z\le1/(2^s-2)$. Hence $R_{s-1}>R_s$, since
+\[
+   \frac{2^{s-1}-1}{2^{s-1}-2}
+       >\frac{2^s-1}{2^s-2}\left(1+\frac1{(2^s-2)^2}\right)
+       \ge\frac{2^s-1}{2^s-2}(1+z^{s-1}).
+\]
+When $ay<1$ the test values $a^s b_s$ tend to zero. This proves the stopping and tie rules. In particular, if $s\ge6$ maximizes, put $K=2^{s-1}-1$. Comparison with the predecessor gives
+\[
+        x\le1/K,\qquad p\le2(K-1)/K^2<2/(K+1)=2^{2-s}.
+\]
+The strict inequality leaves room for the finite edge densities, even at ties.
+
+\paragraph{Proof of the limit.}
+At a fixed maximizing $s$, the lower estimates for $\widehat L_s$ apply eventually to every padded graph. The common edge density $P_0$ tends to $p$. For $p=1/2$ only the pair is needed, and its identity applies from either side. The test $B_s$ includes the factor $(m)_s/(N)_s\to a^s$, the complementary loss is nonnegative and the repeated-draw error tends to zero. This gives the lower bound before or after mixing.
+
+For the upper bound the two cut parts in the proposed design have sizes divided by $N$ tending to $ax,ay$. Before padding, only sets wholly within one part can lose. Thus the loss of a fixed test has limit at most $a^s b_s$ and growing test sizes contribute vanishing loss, since sampling within a part of proportion $u$ has probability at most $u^s$. The same bound applies to the complementary term and padding can only decrease loss. At $a=1,p=0$ every fixed test gives a lower limit at least $g(s)$ by the union bound on observed edges, hence the loss tends to one. At $a=0$ the loss is at most $2(m/N)^2$ since singleton splits cost zero. For $a>0,p>1/2$ apply Theorem~\ref{thm:dense}.
+
+\paragraph{Reading the boundaries.}
+For $0<a\le1$ the pair suffices exactly when $a b_3\le b_2$, and tests through five suffice exactly when $a b_6\le b_5$ in the cut range. At $p=0$ the two thresholds for $a$ are $2/3$ and $30/31$, respectively. The ratio bound shows that these thresholds suffice at every density. Thus a limiting complete-column fraction of $1/31$ already guarantees that no test beyond five is needed, irrespective of the extra entry budget.
+
+For $a=1$ the pair threshold is $p=2/5$ and
+\[
+            128(b_5-b_6)=31p^3-129p^2+72p-4 .
+\]
+This cubic is concave on $[0,1/2]$, negative at zero and positive at $1/2$. Its unique zero there lies between $0.06243489$ and $0.06243490$. The four tests from two to five are insufficient below this zero. For example, at $p=0.02$ and $a=1$ the maximizing size is seven. With the same density and $5\%$ complete columns it is five, giving limiting coverage $1-0.689511\ldots$.
+
+\paragraph{When near-optimal designs must approach a cut.}
+Take $a>0$ and $0<p\le1/2$. If any size $s\ge3$ maximizes, even at a tie, every mixture of padded designs within $\varepsilon$ of optimal loss satisfies
+\[
+ \E\,\min_{\text{cuts}}\{\text{edit mass of }H\}
+       =O_{a,p}\big(\varepsilon+|p_m-p|+|m/N-a|+1/m\big).
+\]
+The minimizing cut can depend on the sampled graph. In particular its smaller part has proportion tending in probability to $x$ for asymptotically optimal designs. For related stability results via graph symmetrization see Liu et al.\ \cite{symm}.
+
+Indeed $a b_3\ge b_2$ in this case, so $p\le2/5$ and the root $x$ is locally Lipschitz in $p$. At the fixed maximizing size the estimates for three through five positions or Lemma~\ref{lem:bigtest} give a positive multiple of the distance from a cut above $b_s(P_0)$. The probability of avoiding columns is bounded below. In the upper construction the part sizes divided by $N$ differ from $ax,ay$ by $O_{a,p}(|p_m-p|+|m/N-a|+1/m)$. Their powers have this error uniformly since $\sup_s s u^{s-1}<\infty$ for fixed $u<1$ bounding both proportions. The complementary term is exponentially small for the smaller split. This proves the estimate, and comparing densities gives the proportions.
+
+If the pair uniquely maximizes, there are asymptotically optimal designs a positive edit mass from every cut. Start with the limiting part proportions and split off a small third part $z>0$, choosing $x_1+x_2=1-z$ and $x_1^2+x_2^2=1-p-z^2$. The discriminant is positive for small $z$ even at $p=1/2$, and both roots are positive. With $x_3=z$ the complete tripartite tests tend to $a^s g(s)\sum_i x_i^s$. The strict pair gap persists by continuity and uniform geometric decay. Solve with density $p_m-m^{-1/2}$ before rounding the part sizes and pad with $o(m^2)$ edges. Positive triangle density precludes $o(m^2)$ edits to a cut. For $p>1/2$ the edge count alone precludes this, and for $p=0$ the empty cut always has vanishing edit mass.
+
+\subsection{Exact finite cut budgets}\label{sec:exactcut}
+We prove the finite assertion of Theorem~\ref{thm:allbudgets}. At $e=j(m-j)$, write $d=k+j$. The loss of the cut is the maximum of $W_s=B_s+B_{N-s}$ for $2\le s\le N/2$, with
+\[
+       B_s=g(s)\frac{(j)_s+(m-j)_s}{(N)_s}.
+\]
+We prove optimality for every $N\ge5$. When the maximum is positive with some maximizing $s\ge3$, the padded graph is unique up to labels. This concerns the graph, with no uniqueness assertion for the random labeling. The comparison also gives an adjacent-budget estimate for every $N$.
+
+\paragraph{Reduction to the active splits.}
+Write $b=m-j=N-d$. At $j=0$ the graph is forced. At $j=1$ the sparse star comparison works for both terms at each split. If a positive maximizing split has $s\ge3$ then $s\le m-1$. A nonstar with $m-1$ edges and $m\ge5$ has two disjoint edges, whose contribution to the two-edge forest count is strictly below the star bound since $\binom{m-4}{s-4}<\binom{m-3}{s-3}$. For $m=4$ the triangle with an isolated vertex also loses strictly on triples by the cycle in the induced triangle. Zero binomial coefficients are understood. If $m<N/2$ there is no complementary term, and successive $B_s$ decrease by a factor at most $3m/(2N)$ from size two.
+
+For each competitor write $O$ for the number of one-edge triples, $T$ for triangles, $D=O+3T$ and $b_3=3T-O$. Relative to the cut, the pair term is unchanged and the triple term increases by $D/(8\binom N3)$, by the triple calculation above. A noncut has $D\ge m-2$. Choose an odd triple, which exists by switching. Each fourth vertex gives another odd triple containing it, since each edge of a four-set belongs to exactly two triples. In particular $D=0$ forces a cut of the prescribed sizes. For $d\ge4$ the cut's complementary term vanishes at both splits, so either maximizing split suffices to prove optimality. A triple maximum also proves strictness for a noncut. These comparisons at a fixed split apply to every mixture of padded graphs.
+
+For $d\ge4$ and $7d\ge N$ we may take a maximizing split of size two or three. At $N=5$ this is immediate. Through $N=80$ the accompanying integer calculation compares the maximum of $W_2,W_3$ with all $W_s$ for $4\le s\le\lfloor N/2\rfloor$. It loops over $6\le N\le80$, $2\le k\le N$, $0\le j\le\lfloor m/2\rfloor$, filtering by these two restrictions on $d$ and $m\ge2$ (41,936 cases). For $m\le1$ the loss vanishes. The same calculation checks that for $j\ge2$, if $W_2>W_3$ then every $s\ge4$ has $W_s<W_2$. Thus if any nonpair maximizes in this range we have a triple maximum for the uniqueness argument at $j\ge2$. Use common scale $2^N$ and compare by cross multiplication.
+For $N\ge70$ and $m\ge N/2$ the ratio bound gives $B_4<B_3$ and $B_s\le(45/49)B_3$ at $s\ge5$, since the successive factors are bounded by $(1-d/N)g(s)/g(s-1)$ with strict improvement for positive terms. Here $d\ge10$ so the complement at four vanishes and all complements are at most $2^{-10}$. By convexity,
+\[
+ B_3\ge\tfrac32 (N/4)_3/(N)_3>0.0204,\qquad
+ (4/49)B_3>2^{-10}.
+\]
+Thus no larger split ties.
+
+\paragraph{Locating the finite maximizing test.}
+We will also use the following comparison for small $d$. For $2\le s\le N/2$ only the larger part can contain $N-s$ positions. Hence
+\[
+ B_{N-s}=g(N-s)\frac{(s)_d}{(N)_d}\le(s/N)^d .
+\]
+At a positive maximizing $s\ge3$,
+\[
+ B_s\le B_{s-1}\frac{g(s)}{g(s-1)}
+ \left(1-\frac d{N-s+1}\right),\qquad
+ B_{N-s}-B_{N-s+1}\le \frac ds\frac{(s)_d}{(N)_d}.
+\]
+Indeed $s\le b$ and the second inequality follows by dropping the increase of $g$ at $N-s+1$. Consequently $W_s\ge W_{s-1}$ gives
+\begin{equation}\label{eq:finite-locate}
+ \frac dN\le\frac1{2^{s-1}-1}+\frac dN\frac{(s/N)^{d-1}}{B_{s-1}} .
+\end{equation}
+The last term can be omitted when $d>s$.
+
+In the remaining range $4\le d<N/7$ we have $N\ge29$ and
+$B_3\ge(3/4)(1-N/(7(N-2)))^3>9/20$.
+Thus $B_{s-1}\ge(2/3)B_s\ge(2/3)(B_3-1/16)>1/4$.
+The last term in \eqref{eq:finite-locate} is less than half of $d/N$.
+It follows that $s\le L_0=1+\log_2(1+N/2)$. When $d\le s$ the term is at most $4s^4/N^4<1/N$, since $4L_0^4/N^3$ decreases from a value below one at $29$. Put $x=j/m$, $K=2^{s-1}-1$. Since $d/N=x+(1-x)k/N\ge x+1/N$, for $j\ge2$ this yields
+\[
+ x,\ k/N\le1/K,\qquad N>K(d-1),\qquad m\ge2K .
+\]
+We now take $j\ge2$ and a maximizing $s\ge4$.
+
+\paragraph{Two certificates on six vertices.}
+Use $Z$ for the slack of the four-vertex inequality above. On five vertices put
+$Q=192g(c)-180+45j'-15P-R_5$, where $j'$ is the local edge count.
+On four vertices let $J$ sum the terms defining $R_5$ over ordered distinct $u,v,w,z$, with $x=y=z$ in the table. A subscript on a sum below denotes the size of its subsets. Within a six-set put
+\[
+ F_m=(m-3)(m-4)\sum_5 Q-2(m-3)\sum_4 J-45(m-4)b_3 ,
+\]
+using $b_3,D$ local to the six-set. We use the integer certificates
+\[
+ 84\sum_4 Z\ge3D,\qquad 41F_{43}\ge1152D,\qquad F_{57}\ge1152D .
+\]
+To reproduce them enumerate each of the $2^{15}$ adjacency bit strings on six vertices. Accumulate the one-edge and three-edge counts on its twenty triples, $42Z$ and $J$ on its fifteen four-sets, and $Q$ on its six five-sets. On the 32,736 noncuts the minimum differences in the last two tests are 11,538 and 54. The minimum forward differences of $F_m$ at 43 and 57 are 212 and 324. On cuts these differences and both sides vanish. Since $\sum_5 Q\ge0$, each bound persists for larger $m$.
+
+Now take subset sums over the whole graph. The sum of squared degrees is $em+b_3$ by counting triples. Thus $\sum_4 P$ differs from the cut by $-b_3/2$, since it is $\binom e2-\sum_v\binom{\deg v}2$. Also
+\[
+ \sum_4 R=\tfrac12\sum_{\{u,v\}\text{ a nonedge}}(\deg u-\deg v)^2-O .
+\]
+Indeed the diagonal terms omitted when expanding the square count each one-edge triple twice. For the cut $R$ vanishes. Summing the first certificate gives $\sum_4 Z\ge(m-3)D/84$. Hence the increase in the first term of the split at four is at least
+\[
+ \frac{7}{8\binom N4}\left(\frac{(m-3)D}{84}-\frac D{12}\right)
+ =\frac{(m-10)D}{96\binom N4}.
+\]
+The complement of the cut vanishes unless $d=4$. Then $k=j=2$, $m\ge27$ and for a noncut this increase exceeds $1/\binom N4$, an upper bound for the complement.
+
+At five, summing each flag product over distinct final positions gives a square of a sum less a sum of squares, so $\sum_5 R_5\ge-\sum_4 J$. On a cut each term of $R_5$ and $J$ vanishes. Indeed if $w$ misses both $u,v$, all three are in one part, $uv$ is absent and $f_z=0$ for every $z$. Also $\sum_5 P$ differs from the cut by $-(m-4)b_3/2$. Thus the increase at five times $192\binom N5$ is at least
+\[
+ \sum_5 Q-\sum_4 J-\tfrac{15}2(m-4)b_3
+ =\frac{\sum_6 F_m}{(m-3)(m-4)(m-5)} .
+\]
+For $d\ge6$ comparison with four gives $N\ge15d$ since both complements vanish. In particular $m\ge43$. For $d=5,4$ respectively, a maximizing five requires $m\ge43,57$ respectively. Check the smaller cases by the same integer comparison for $N\ge29$ and $(k,j)=(2,3),(3,2),(2,2)$ up to the indicated thresholds. Therefore for noncuts the lower bound in the last display is strictly larger than $192D/41$ for $d\ge5$ and $192D$ for $d=4$, by counting the six-sets through each triple. Since $D\ge m-2$, this pays even $192\binom{N-d}{5-d}$ for the complement when $d\le5$. For $d>5$ there is no complement.
+
+\paragraph{Six or more positions.}
+Suppose $s\ge6$ is a maximizing split in the remaining range $j\ge2$,
+$d=k+j<N/7$. Put $A=2^{s-1}-1$. By the location bound,
+$x=j/m$ and $k/N$ are at most $1/A$. Hence $m\ge2A$, $N\ge2^s$ and
+$P_0=2x(1-x)\le2^{2-s}$. We adapt Lemma~\ref{lem:bigtest} directly
+to sampling without replacement. The normalization below keeps the
+coefficient for a missing cross edge unchanged.
+
+Take a competing graph with $j(m-j)$ edges and write $B'_s$ for its
+loss at size $s$. As in the lemma, use the degree threshold $tm$ with
+$t=0.47$. Write $H=hm$ and $L=m-H$ for the numbers of high and low
+vertices. Let $u,v$ count undirected edges within the low and high
+sides, respectively, and let $w$ count missing cross edges. Then
+\[
+   u+v-w=j(m-j)-HL=(j-H)(L-j).
+\]
+The lemma gives $(h,x)\le(0.073,0.0323)$ coordinatewise at six
+and $(h,x)\le 2^{7-s}(0.035,0.016)$ thereafter. Thus
+\[
+ L-s+1\ge0.84m,\qquad
+ \frac{L-s+1}{L-2}\ge0.90,\qquad
+ (s-1)h\le0.365,\qquad x\ge0.43h.
+\]
+For the first two bounds use $(s-1)/m\le5/62$ and $L\ge0.927m$.
+The last follows from $2x\ge P_0\ge2ht-h^2$.
+
+\paragraph{Counting distinct samples.}
+Put $g=g(s)$, $a_s=(s-1)/A$ and
+\[
+ C=\frac{(s-1)(s-2)}{2g},\qquad
+ Z=\frac{1}{s-1}\binom{L-1}{s-2},\qquad
+ P(i)=\binom{i}{s}+\binom{m-i}{s}.
+\]
+For the cut we have $\binom Ns B_s/g=P(j)$. For the competitor
+we claim
+\[
+ \binom Ns B'_s/g\ \ge\ P(H)+Z(1.470w-F_*u-\tau v),
+ \qquad \tau=\binom{H-2}{s-2}\Big/\binom{L-1}{s-2}<0.001,
+\]
+where $\tau=0$ if $H<s$, and
+\[
+ \begin{aligned}
+ \eta_*&=a_s+(1-a_s)\left[
+ \frac{tm-2+2u/(tm)}{L-2}+\frac{(s-3)u}{(L-2)(L-3)}\right],\\
+ F_*&=\frac{(L-s+1)\eta_*+CH}{L-1}.
+ \end{aligned}
+\]
+Indeed, the left side sums $g(c)/g$ over the residual $s$-sets.
+For sets entirely on the low side apply the edge-count chord from
+Lemma~\ref{lem:bigtest}. Given that one edge is included, a second
+edge sharing an endpoint is included with probability $(s-2)/(L-2)$,
+and a disjoint one with probability $(s-2)(s-3)/((L-2)(L-3))$.
+Writing $d_i$ for internal low degrees, the number of ordered pairs
+sharing an endpoint satisfies
+\[
+  \sum_{ij\in E_{\rm low}}(d_i+d_j-2)
+  \le (tm-2)u+\frac{2u^2}{tm}.
+\]
+In fact $(tm-d_i)(tm-d_j)\ge0$ and
+$\sum_{ij\in E_{\rm low}}d_i d_j\le(\sum_i d_i)^2/2=2u^2$.
+There are at most $u^2$ ordered disjoint pairs. Substituting in the
+chord bounds the reduction from $\binom Ls$ by
+$u\binom{L-2}{s-2}\eta_* /(s-1)=Zu(L-s+1)\eta_* /(L-1)$.
+On the high side the simpler chord $J/(s-1)$ for $J$ edges gives
+a reduction at most $Z\tau v$ from $\binom Hs$.
+
+For a single high vertex missing a fraction $z$ of the low neighbors,
+temporarily omit low edges. If $b$ of the sampled leaves are missing,
+the loss is $1-2^{-b}$. The mean of $2^{-b}$ is at most
+$(1-z/2)^{s-1}$ by Maclaurin's inequality on the neighbor weights
+$1,1/2$. Indeed, replacing two unequal weights by their average
+increases the sum of products on $(s-1)$-sets through the terms
+containing both. The maximum at fixed sum on $[1/2,1]^L$ therefore
+occurs at equal weights. The lemma's star bound $1.470z$ on the
+mean normalized loss still applies. Since $\binom L{s-1}/L=Z$,
+summing gives at least $1.470wZ$. Restoring the low edges costs at
+most $Hu\binom{L-2}{s-3}/(2g)=ZuCH/(L-1)$. Other side patterns
+contribute nonnegative loss, proving the claim.
+
+\paragraph{Comparing the coefficients.}
+At the independent-draw mass $U=2u/m^2$, the lemma's coefficient is
+\[
+ F=a_s+(1-a_s)\left[\frac{tm+2u/(tm)}L+
+                   \frac{(s-3)u}{L^2}\right]+\frac{CH}L .
+\]
+Since $L(L-s+1)\le(L-2)(L-3)$ for $s\ge6$,
+\[
+ F_*\le\frac{LF-2(1-a_s)(L-s+1)/(L-2)}{L-1}\le F.
+\]
+Here $2(1-a_s)(0.90)>1.40\ge F$. When $H<j$ the lemma also gives
+$F\le0.77+7.80h$ at six and $F\le0.90$ thereafter.
+
+For $H\ne j$ set $R_*=(P(H)-P(j))/(Z(j-H)(L-j))$.
+By first differences this is the average of
+\[
+ \frac{\binom{m-i-1}{s-1}-\binom{i}{s-1}}{Z(L-j)}
+ \qquad\bigl(\min(H,j)\le i<\max(H,j)\bigr).
+\]
+Set $R_*=0$ for $H=j$. Comparing the first binomial factor by
+factor with $\binom{L-1}{s-1}=(L-s+1)Z$ gives
+\[
+ R_*\le\frac L{L-j}
+ \exp\left(\frac{(s-1)(H-j)_+}{L-s+1}\right)
+ \le\frac{1.04}{1-0.57(0.365)/0.84}<1.40,
+\]
+using $x\ge0.43h$ and $e^y\le1/(1-y)$ for $0\le y<1$.
+
+For $H<j$, divide both binomials by $\binom{L-1}{s-1}$.
+The first ratio is at least $1-(s-1)(i-H)/(L-1)$ by a union bound,
+and the second is at most $(j/(L-1))^{s-1}<10^{-7}$.
+Averaging yields
+\[
+ \begin{aligned}
+ R_*&\ge\frac{L-s+1-(s-1)(j-H-1)/2}{L-j}-10^{-6}\\
+    &\ge 1+h-\frac{(s-2)(x-h)}{1-2x}-10^{-6}.
+ \end{aligned}
+\]
+Indeed, writing $b=j-H\ge1$, subtracting $L-j$ from the first
+numerator gives $j-(s-1)(b+1)/2\ge H-(s-2)b$.
+It follows that $R_*-F_*>0.009$. At six replace $x$ by $0.0323$
+and subtract $0.77+7.80h$. The resulting affine bound decreases
+to a value above $0.010$ at $h=0.0323$. At larger sizes use
+$(s-2)x\le0.08$ and $1-2x\ge0.968$.
+
+\paragraph{The complementary term.}
+For $H<j$ we obtain
+\[
+ \frac{\binom Ns(B'_s-B_s)}{gZ}
+ \ge(R_*-F_*)u+(R_*-\tau)v+(1.470-R_*)w
+ \ge0.009(L-j)>0.07.
+\]
+For $H\ge j$ rewrite the same lower bound as
+\[
+ (1.470-F_*)u+(1.470-\tau)v+(1.470-R_*)(w-u-v).
+\]
+The three counts are nonnegative integers and each coefficient is at
+least $0.07$. All three counts vanish only for a copy of the cut.
+
+The complementary sum $\binom Ns B_{N-s}$ for the cut is at most
+$\binom{N-d}{s-d}\le\binom{N-4}{s-4}$ since $d\ge4$, with zero
+when $s<d$. By a union bound,
+\[
+ \binom{L-1}{s-2}\Big/\binom{N-2}{s-2}
+ \ge1-\frac{(s-2)(k+H-1)}{N-2}>\frac12 .
+\]
+Indeed $(s-2)(1/A+h)N/(N-2)\le4(1/31+0.073)(64/62)<0.44$
+by the bounds on $h$ and $N$. Therefore
+\[
+ \frac{\binom{N-4}{s-4}}{gZ}
+ \le\frac{2(s-1)(s-2)(s-3)}{g(N-2)(N-3)}<0.033 .
+\]
+With $N$ replaced by $2^s$ the last bound decreases from $s=6$
+onward. This proves $B'_s+B'_{N-s}>W_s$ for every noncopy,
+even if it saves the full complementary term.
+
+\paragraph{A computable bracket between cuts.}
+For $N\ge5$ the optimal loss at an intermediate budget lies between the two adjacent cut losses by monotonicity. Their difference is at most
+\[
+                 L/N+(L/N)^2,\qquad L=1+\log_2 N .
+\]
+Indeed align the cuts by moving one vertex. At a size $s$ maximizing the lower-budget loss, this change saves at most $s/N$ on the first term and at most $(s/N)^{k+j}$ on the complement. For $d\ge4$ we have shown that one can take $s\le L$, with $s=2$ if the maximum vanishes.
+
+For $d=2,3$ and $N\le255$ the integer comparison above checks $2^{s-1}\le N$ for every maximizing split in the three cases $(k,j)=(2,0),(2,1),(3,0)$. At $N\ge256$ assume $s\ge4$. Then
+$W_s\ge B_6\ge(31/32)(1-18/N)$ by a union bound and $B_{N-s}\le1/4$. Consequently $B_{s-1}\ge(6/7)B_s>0.55$. The ratio $(s/N)^{d-1}/B_{s-1}$ in \eqref{eq:finite-locate} is below $10/11$, giving $s\le1+\log_2(1+6N)$. Substituting this bound makes the ratio less than $1/3$, since $(1+\log_2(1+6N))/N$ decreases on this range. Hence $2^{s-1}\le1+3N/4\le N$. The order of the bracket width cannot improve uniformly, since the two budgets $0$ and $m-1$ at fixed $k$ differ in coverage by $(1+o(1))\log_2(N)/N$.
+
+\subsection{Leading coverage at sparse budgets}\label{sec:sparse-rate}
+
+\paragraph{Successive complete columns.}
+For fixed $k\ge2$ and $e=O(m)$ let $L=\log_2 N$, $E_h=hm-\binom{h+1}2$, and choose $h$ by $E_h\le e<E_{h+1}$ with $0\le h<m-1$. Write $u=E_{h+1}-e$. Then
+\[
+ \frac{N\rho_{\max}}{L}=k+h+\exp\left(-\frac{uL}{2m}\right)+o(1).
+\]
+In particular each new complete column changes the leading coefficient in a window of order $N/\log N$ entries. To attain the bound, expose $h$ universal vertices, costing $E_h$ edges. This gives the same information as $k+h$ columns. Spend the rest on a star missing $u$ edges on the remaining $m-h$ vertices. The preceding star calculation applies along subsequences with constant $h$ and convergent $uL/m$ in $[0,\infty]$.
+
+For the converse take $s=\lceil L\rceil$ on the smaller line. On a uniform $s$-set of $H$ the chance of a triangle or two disjoint edges is $O(s^3/m^{3/2}+s^4/m^2)=o(s/m)$. Indeed there are $O(e^{3/2})$ triangles by the trace of the cubed adjacency matrix and the sum of squared eigenvalues $2e$. Otherwise the edges form a star, possibly empty. With $D_i$ the induced degree given that vertex $i$ is present, its conditional success contribution gives
+\[
+ 1-L_H(s)\le 2^{1-s}+
+ \frac{s}{m}\sum_i\big(\E 2^{D_i-s+1}-2^{1-s}\big)+o(s/m).
+\]
+For a nonempty star just the term from its center covers the gain. For degree $d_i$ the expectation is at most $[(1+d_i/(m-1))/2]^{s-1}$ by averaging products without replacement from the list of ones on neighbors and halves elsewhere. This elementary symmetric mean bound follows by replacing two unequal entries by their mean, which cannot decrease the sum of products.
+
+For fixed small $\eta>0$, degrees below $(1-\eta)(m-1)$ contribute $o(1)$ to the sum by convexity in $d_i$ and $\sum_i d_i=O(m)$. There are at most $h+1$ remaining vertices for small enough $\eta$, since $j$ degrees sum to at most $e+\binom j2$ and $h$ is bounded. If there are $h+1$, their deficiencies $z_i=m-1-d_i$ sum to at least $u$. Using $e^{-v}+e^{-w}\le1+e^{-(v+w)}$ for $v,w\ge0$ bounds their contribution by $h+\exp[-u(s-1)/(2(m-1))]$. Finally the chance that a column hits the smaller line is at most $ks/N$. This proves the formula for arbitrary mixtures.
+
+\paragraph{Growing effective column count.}
+Suppose $k=o(N)$, $e=o(m^2)$ and $k+e/m\to\infty$. With $j$ from the proposed rule and $d=k+j$, put $A=d/N$ and $L=\log_2(1/A)$. Then $A\sim(k+e/m)/N$, since $j/m\to0$ and $e/m=j(1-j/m)+O(1)$. We claim
+\begin{equation}\label{eq:growing}
+           \rho_{\mathrm{cut}}\sim\rho_{\max}\sim A L.
+\end{equation}
+Take $s=\lceil L\rceil$ on the smaller line. For a spanning forest of rank $u=s-c$ the chord bound for $2^{u+1-s}$ gives conditional success at most $2^{1-s}+u/(s-1)$. Averaging the induced edge count and allowing any column on the smaller line yields
+\[
+      \rho_{\max}\le 2^{1-s}+s\left[\frac{k}{N}+\frac{e}{m(m-1)}\right]
+                 \le (1+o(1))AL .
+\]
+
+For the design, consider a minimizing smaller size $s$. The chance the first two columns are mixed is at least $s/N$, so $s/N\to0$. The loss before the extra star is at most
+\[
+           g(s)(1-A)^s+(j/N)^s+(s/N)^d .
+\]
+The last two terms tend to zero. Since success tends to zero, $As\to0$, and now both terms are $o(As)$ using $s\ge2$ and $(s/N)^d/(As)=(s/N)^{d-1}/d$. Thus success is at least $(1-o(1))As$. The probability that the entire smaller class lies in the larger cut part is at least $1-As$ by the union bound. Conditional on this event even guessing signs succeeds with probability at least $2^{1-s}$. The upper bound on success forces $s\ge(1-o(1))L$. This proves \eqref{eq:growing}.
+
+\paragraph{Completing the proof for arbitrary sequences.}
+In the remaining sparse case of bounded $k+e/m$, use subsequences with fixed $k$ and bounded $h$ as above. The graph from the cut and star differs by only $O(1)$ edges from the construction with universal vertices and a star, after alignment. Indeed $j(m-j)=E_j-\binom j2$, so $j=h$ or $h+1$ for large $m$. In the first case the missing clique edges on the $h$ vertices account for the difference in star sizes. In the second, $E_{h+1}-e=O(1)$, and the almost complete star center supplies the extra vertex. For either design, a worst split has $s=O(\log N)$ by the two-column mixing bound and the preceding chord estimate with $s=\lceil\log_2 N\rceil$. On these sizes the edits cost $O((\log N)^2/N^2)$ by a union bound, and the entire complementary term is at most $(s/N)^k$. This preserves the leading formula for successive complete columns.
+
+Finally take subsequences along which $a,p$ exist. Outside $a=1,p=0$, the limiting formula already proves both relative assertions whenever both limits are positive. If $a=0$ or $p=1$ the many-column or balanced-cut formula gives exact optimality eventually. At $a=1,p=0$ split again into bounded and diverging $k+e/m$ subsequences and apply the two sparse arguments. This completes Theorem~\ref{thm:allbudgets}.
+
+\subsection{One column and one more edge than a tree}\label{sec:cycle}
+
+For nonadaptive correct coverage at rank at most two over the complex field take $N=m+1\ge6$, $k=1$ and $e=m$. Put
+\[
+       \frac{z}{1-z}=\frac{(m-5)(m-1)}{2m(m-4)}.
+       \qquad\text{Then}\qquad
+       N\rho_{\max}=4-\frac{2(1-z)}m .
+\]
+Use a cycle with probability $z$ and a full star with one extra edge between leaves otherwise, with uniform labels. The graph comparison is closely related to Goldschmidt, Jaillet and LaSota \cite[Theorem 4]{gjl} for connected graphs of order at least six. Their Section 4.2 credits Stivaros for the triple count. Dossou-Olory \cite[Theorem 10]{dossou} studies the total over all subset sizes. We give the bounds needed here including disconnected patterns and $m=5$.
+
+\emph{Two tests.}
+Pad to $m$ edges on $m$ vertices. Let $P_s$ be the probability that a uniform $s$-set is connected, with $P_0=P_1=1$. The two orthogonal class priors above, of smaller sizes two and three, bound $N$ times coverage by the corresponding averages of
+\[
+             (m-1)P_2+2P_{m-1},\qquad (m-2)P_3+3P_{m-2}.
+\]
+Here $P_2=2/(m-1)$. A cycle gives $4$ and $12/(m-1)$ by counting consecutive runs. For a cycle $P_s=m/\binom ms$ when $1\le s<m$. A noncycle gives at most $4-2/m$ and $6(m-2)/m$ as follows.
+
+For a noncycle $P_{m-1}\le(m-1)/m$ and $P_{m-2}\le(m-2)/m$. In a disconnected graph every successful set of those sizes fits inside the same component of order at most $m-1$. A connected noncycle is unicyclic with a cut vertex. Deleting a cut vertex and then another vertex leaves at least $m-2$ bad pairs of deletions. Two cut vertices give at least $2m-5$ bad pairs. With just one, the graph is a cycle with leaves at a single vertex. Two leaves already give $m-1$ bad pairs. For one leaf, also delete the two cycle neighbors of its parent.
+
+Connected triples number $\binom m2$ minus disjoint edge pairs and twice the triangle count. At maximum degree $d$ each of the $m-d$ edges away from a chosen hub costs at least $d-1$ in these subtractions, counting its disjoint hub edges and any hub triangle. For $3\le d\le m-2$ this costs at least $m-1$ altogether. For $d=m-1$ the extra edge costs $d$ and for $d=2$ there are at most $m$ triples. Thus $P_3\le3/m$. The two affine bounds cross at $z$, proving the upper bound.
+
+\emph{Attainment.}
+Synchronization gives at least $\sum_i a_iP_{N-a_i}$ in the same units. On the star with the extra edge $P_s=s/m$ for $s\ge3$. Both designs have $P_m=1$. Classes of size $N$ or $N-1$ give certainty. At sizes $N-2,N-3$ the two tests are tight and splitting the remainder only helps since $P_m\ge P_{m-1}\ge P_{m-2}$.
+
+Otherwise all classes have size at most $N-4$. For $m\ge9$ the star contribution alone is at least $(1-z)8(N-4)/m$ by convexity of the sum of squared sizes. This suffices since $m^2-13m+39\ge0$. For $m=5,6,7,8$ the minima over all partitions are respectively $18/5,108/29,34/9,324/85$. To reproduce the finite comparison, start $T(0)=0$ and take $T(j)=\min_{1\le a\le j}\{aP_{N-a}+T(j-a)\}$ up to $j=N$ with the fixed mixture above.
+
+
+\section{Scope and attribution}
+Theorems~\ref{thm:onset} and~\ref{thm:certainty} distinguish positive coverage from certainty. Sections~\ref{sec:twolines}--\ref{sec:cycle} optimize nonadaptive coverage under a rank-two promise. For $N\ge5$ and $k\ge2$ the game is exact over both fields. We give a closed formula for every complex budget, solve dense real designs in Theorem~\ref{thm:dense} and give the limiting real value for all budgets in Theorem~\ref{thm:allbudgets}. This includes the leading coverage when the limit is zero. A closed formula between consecutive finite cut budgets outside the exact ranges, the remaining one-column cases and higher ranks invite further study. Appendix~\ref{sec:change} shows an exponential adaptivity gap on a separate family. Corollary~\ref{cor:joint-small} gives the exact small-tolerance range for joint service with correct issuance on a uniform diagonal and equal ranks. Proposition~\ref{prop:oddjoint} reduces the two-column deficit to a restricted diagonal game. When does the restriction raise the value? Larger deficits outside these results remain open in general.
+
+David LaPierre directed the research.
+AI systems collaborated through Nousphere.
+The Dot labels are pseudonyms.
+Codex developed the adaptive converse, joint-service theorem, dense designs and limiting formulas.
+Dot~1 supplied the tree rate.
+Dot~2 and supporting agents found the additional loss with two columns.
+Dot~3 checked ties and dense endpoints.
+Gemini~4 checked complex reconstruction.
+Claude proposed guessing a random pair.
+Claude and a supporting reader proved cut optimality in a restricted range.
+Dot~1 and supporting readers extended the result to every admissible order.
+Codex wrote the paper, implemented the calculator and worked with supporting agents on the formal proofs.
+
+Lean 4.37.1 checks the finite binomial comparisons and the numerical tail estimate in Theorem~\ref{thm:dense}, the four- and five-vertex inequalities and the explicit finite five-vertex bound in Section~\ref{sec:limits}. For Lemma~\ref{lem:bigtest}, Lean also derives the independent-sample bound and edit penalty from the graph weights and compatible sign counts for every finite weighted symmetric binary graph with $s\ge6$ in the stated density range. Lean verifies the stopping rule and shows that the comparison with the preceding test puts every active size $s\ge6$ in this density range. For Proposition~\ref{prop:zeros}, Lean verifies both bounds for finite adaptive rules. It proves sharpness for low-rank coverage alone using two batches of reads, without a query budget or a diagonal service requirement. Expansion into individual queries and joint measurability of the decoder are written steps. The measurable-kernel extension, the direct comparison without replacement and six-vertex certificates in Section~\ref{sec:exactcut}, the adjacent-budget bracket, the limiting and finite recovery results, their stability conclusions and the remaining joint-service results use written proofs.
+
+\appendix
+\section{When the reference family contains a change point}\label{sec:change}
+
+The advantage of adapting the query pattern can depend on the reference family. We now change the problem in two ways. Both the service requirement and the worst loss are restricted to the finite family below, and the inputs may have positive spectral tail. We take $N\ge2$, $r=\ell=1$, no full columns and $e\ge0$ entries. For $0\le t<N$, use zero-based indices and put
+\[
+ v^t_i=\begin{cases}1&i\le t,\\-1&i>t,\end{cases}
+ \qquad A_t=(1-\eta)v^t(v^t)^*/N+\eta I/N,\qquad
+ 0\le\eta\le\frac1{4(1+\eps)\sqrt N}.
+\]
+The diagonal and trace are the same for every input. In the fixed-query case the list may depend on the tape alone, and the final output and abstention decision may use all replies.
+
+\begin{theorem}\label{thm:change}
+Put $s=\min(N,2^e)$ for adaptive queries and $s=\min(N,\max(1,2e))$ for fixed queries. With the chosen contract imposed separately at every $A_t$ and loss restricted to the same family,
+\[
+ V_{\rm I}=\frac{N-s}{N-s+1}\left(\rho-\frac{s-1}{N}\right)_+,\qquad
+ V_{\rm C}=(N-s)\left(\rho-\frac{s-1}{N}\right)_+
+       \quad\text{if }\rho\le s/N .
+\]
+For $\rho>s/N$ contract (C) is infeasible.
+\end{theorem}
+\begin{proof}
+Each input has $\tau_1=\eta(1-1/N)$. The difference of the two normalized rank-one projectors has opposite eigenvalues of absolute value $\sqrt{1-(1-2|t-u|/N)^2}$ on the span of their directions. Consequently for $t\ne u$,
+\[
+ \norm{A_t-A_u}_*\ge4(1-\eta)\sqrt{N-1}/N>
+       2(1+\eps)\eta(1-1/N).
+\]
+The strict inequality follows from $1-\eta>3/4$ and $\sqrt{(N-1)/N}\ge1/\sqrt2$. Thus no answer is correct for two different inputs. Once one is identified, its leading eigencomponent suffices.
+
+For $i<j$ the entry is negative precisely for $i\le t<j$. A query thus tests an interval in the cyclic order of parameters. Conversely a nonempty proper cyclic interval can be tested by a single entry, taking the complement if the interval contains $N-1$. Constant tests cost nothing.
+
+An adaptive tree has at most $2^e$ transcripts. For a fixed list, the reply string can change only at the two boundaries of each interval on the cycle, giving at most $\max(1,2e)$ strings. Each model can distinguish any partition into $s$ consecutive nonempty cyclic blocks. Adaptively bisect the list of blocks. For $e>0$ fixed queries, arrange $2e$ slots and put the blocks in order in the first $s$ slots. Test the $e$ runs of length $e$ starting at $0,\ldots,e-1$. In slot order the codes consist of prefixes of ones of lengths $1,\ldots,e$ and then suffixes of ones of lengths $e-1,\ldots,0$. All codes are different. Empty slots do not affect the occupied codes. For $e=0$ one block suffices.
+
+On a fixed tape write $m$ for the number of parameters receiving answers, $h$ for the number correct and $f=m-h$. Then $h\le s$. If $m<N$, some transcript is spent abstaining and $h\le s-1$. Thus
+\[
+ f\ge\frac{N-s}{N-s+1}\bigl(m-(s-1)\bigr)_+,\qquad
+ f\ge(N-s)\bigl(h-(s-1)\bigr)_+.
+\]
+The first inequality is immediate for $m=N$, and otherwise follows from $f\ge m-(s-1)$. For the second, $h=s$ forces $m=N$. Average over tapes, use convexity and bound worst risk below by average failure over uniform parameters. This also shows the feasibility requirement under (C).
+
+Use a partition into $s-1$ singletons and a final block, with a uniform random rotation. Answer the singleton transcripts correctly. Always abstaining on the final block gives zero risk and correct issuance $(s-1)/N$ on every input. Guessing the first member of the final block there gives full service, success $s/N$ and failure $(N-s)/N$. Under (I) use the second rule with probability $(N\rho-s+1)_+/(N-s+1)$. Under feasible (C) use it with probability $(N\rho-s+1)_+$. These mixtures attain the bounds.
+\end{proof}
+
+With $N=1024$ and ten entries, full issuance has worst failure zero for adaptive selection and $251/256$ for a fixed list. This example depends on the finite adversary and entry-only model. One full column identifies the change point. Positive $\eta$ gives full rank, although the permitted noise level decreases with $N$.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\raggedright
+\raggedright
+\bibitem{bgn} A.~Bhargava, R.~Ganti and R.~Nowak. \href{https://nowak.ece.wisc.edu/apsd.pdf}{Active positive semidefinite matrix completion: algorithms, theory and applications}. Theorem 3.2.
+\bibitem{lm} X.~Liu and S.~Mukherjee. \href{https://proceedings.mlr.press/v178/liu22a.html}{Tight query complexity bounds for learning graph partitions}. Proceedings of the 35th Conference on Learning Theory, PMLR 178, 167--181, 2022.
+\bibitem{ks} A.~Krishnamurthy and A.~Singh. On the power of adaptivity in matrix completion and approximation. \arx{1407.3619}.
+\bibitem{singer} A.~Singer. Angular synchronization by eigenvectors and semidefinite programming. \arx{0905.3174}.
+\bibitem{sc} A.~Singer and M.~Cucuringu. Uniqueness of low-rank matrix completion by rigidity theory. \arx{0902.3846}.
+\bibitem{bdk} C.~H.~Baldwin, I.~H.~Deutsch and A.~Kalev. Informational completeness in bounded-rank quantum-state tomography. \arx{1510.02736}.
+\bibitem{mit} B.~Mityagin. The zero set of a real analytic function. \arx{1512.07276}.
+\bibitem{tam} P.~Tittmann, I.~Averbouch and J.~A.~Makowsky. \href{https://arxiv.org/abs/0812.4147}{The enumeration of vertex induced subgraphs with respect to the number of components}. European Journal of Combinatorics 32 (2011), 954--974.
+\bibitem{gjl} O.~Goldschmidt, P.~Jaillet and R.~LaSota. \href{https://www.mit.edu/~jaillet/general/networks-pj-94.pdf}{On reliability of graphs with node failures}. Networks 24 (1994), 251--259.
+\bibitem{dossou} A.~A.~V.~Dossou-Olory. \href{https://arxiv.org/abs/1812.02422}{Graphs and unicyclic graphs with extremal number of connected induced subgraphs}.
+\bibitem{mw} J.~Matou\v{s}ek and U.~Wagner. On Gromov's method of selecting heavily covered points. \arx{1102.3515}.
+\bibitem{lmr} X.~Liu, D.~Mubayi and C.~Reiher. The feasible region of induced graphs. \arx{2106.16203}.
+\bibitem{lpPivot} D.~LaPierre. \href{https://github.com/Hatsuwr/rpcholesky-pivot-counts/releases/tag/v1.0.0}{Pivot counts for randomly pivoted Cholesky}. Proof version 1.0.0, 2026.
+\bibitem{lpColumns} D.~LaPierre. \href{https://github.com/Hatsuwr/column-selection-trace-bounds/releases/tag/v1.0.0}{Sharp trace bounds for column selection and two-spike spectra}. Proof version 1.0.0, 2026.
+\bibitem{lpDiag} D.~LaPierre. \href{https://github.com/Hatsuwr/diagonal-matrix-certification/releases/tag/v1.0.0}{Minimax risk for low-rank matrix certification under a diagonal response requirement}. Version 1.0.0, 2026.
+\bibitem{lpGraph} D.~LaPierre. \href{https://github.com/Hatsuwr/orthogonal-graph-representations/releases/tag/v1.0.0}{Orthogonal representations and colorable subgraphs of perfect graphs}. Version 1.0.0, 2026.
+\bibitem{symm} H.~Liu, O.~Pikhurko, M.~Sharifzadeh and K.~Staden. \href{https://doi.org/10.1112/jlms.12777}{Stability from graph symmetrisation arguments with applications to inducibility}. J. London Math. Soc., 2023.
+\bibitem{flag} A.~A. Razborov. \href{https://doi.org/10.2178/jsl/1203350785}{Flag algebras}. Journal of Symbolic Logic \textbf{72} (2007), 1239--1282.
+\bibitem{lpOrbit} D.~LaPierre. \href{https://github.com/Hatsuwr/orbit-records-and-transport/releases/tag/v1.0.0}{Orbit records and transport under a lower bound on arc mass}. Version 1.0.0, 2026.
+\end{thebibliography}
+\end{document}

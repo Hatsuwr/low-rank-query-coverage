@@ -1,0 +1,109 @@
+=== all-budgets.py ===
+Scaled cut profiles 10155 ties 113 active size at least six 48
+Column avoidance identities 37973
+Six-position graphs 32768 all four-sets tight 32
+Finite cut controls 74533 graph and column combinations, m from 2 to 6
+=== certainty-and-pair.py ===
+N=1 r=1  states=1 signed matrices=1
+N=2 r=1  states=2 signed matrices=2
+N=2 r=2  states=2 signed matrices=3
+N=3 r=1  states=8 signed matrices=4
+N=3 r=2  states=10 signed matrices=10
+N=3 r=3  states=8 signed matrices=11
+N=4 r=1  states=64 signed matrices=8
+N=4 r=2  states=126 signed matrices=36
+N=4 r=3  states=69 signed matrices=48
+N=4 r=4  states=64 signed matrices=49
+N=5 r=1  states=1024 signed matrices=16
+N=5 r=2  states=3966 signed matrices=136
+N=5 r=3  states=1433 signed matrices=236
+N=5 r=4  states=1033 signed matrices=256
+N=5 r=5  states=1024 signed matrices=257
+All adversary orders through N=5, states across sizes and ranks: 8834
+All feasible class-size bounds through N=20: 1330
+Endpoint simplification through N=130, both fields, rank below N: 16770
+N=12, r=5, k=2: certainty at 24 adaptive entries. Nonadaptive e=44: real 10/11, complex 28/33.
+=== check_cut_threshold.py ===
+Localization checks passed at N = 32768 and L = 16
+High-degree cut constants passed
+s = 3 m/N >= 2/3 penalty >= 1/56 collision cost <= 7/50000
+s = 4 m/N >= 6/7 penalty >= 1/960 collision cost <= 27/50000
+s = 5 m/N >= 14/15 penalty >= 1/640 collision cost <= 37/25000
+s = 6 m/N >= 30/31 penalty >= 3/400 collision cost <= 83/25000
+s = 7 m/N >= 62/63 penalty >= 7/800 collision cost <= 163/25000
+Checks for s >= 8 passed
+Adjacent bracket checks passed
+=== dense-real.py ===
+Four-vertex inequality: 64 labeled graphs, 11 slack values.
+Weighted triples: exhaustive graphs = 711867
+Optimal designs, direct averages over all subsets: budgets = 260
+Finite range of the large-split proof: (m,a) comparisons = 2014
+Column threshold: nontrivial order and column choices = 5777
+=== finite_cut.py ===
+six-vertex graph checks 32768 noncuts 32736 min margins [450, 11538, 54] forward [212, 324]
+d>=N/7 finite checks 41936
+split-5 predecessor cases pass
+small d locations 753
+=== five-vertex.py ===
+Five-vertex graphs 1024 cuts 16 minimum noncut slack 1
+Six-vertex averages 32768 exact density samples 1027
+=== fixed-patterns.py ===
+Rooted tree orderings through seven vertices: 873
+Padded transcripts with exactly one retained pattern: 2315
+=== joint-service.py ===
+Zero masks checked 1024 with signed ambiguity 376
+Columns 0 entries 7 exact recoveries 2740 failure on each one-pair example 3/10
+Columns 1 entries 3 exact recoveries 2740 failure on each one-pair example 3/10
+Columns 2 entries 0 exact recoveries 2740 failure on each one-pair example 3/10
+=== near-cuts.py ===
+12  five-vertex graph/split pairs 10240 triggers 2560 cut identities 600
+=== odd-cycle.py ===
+Order 3 masks 8 at feasible budgets 1 of which bipartite 0
+Order 4 masks 64 at feasible budgets 7 of which bipartite 0
+Order 5 masks 1024 at feasible budgets 176 of which bipartite 0
+Order 6 masks 32768 at feasible budgets 9949 of which bipartite 10
+Exact recoveries on signed assignments 2640
+Triangle-free order 8 pairs 13 mismatch positions 5
+Triangle-free order 11 pairs 19 mismatch positions 7
+Triangle-free order 14 pairs 25 mismatch positions 9
+Triangle-free order 17 pairs 31 mismatch positions 11
+Triangle-free order 20 pairs 37 mismatch positions 13
+Triangle-free order 23 pairs 43 mismatch positions 15
+=== rank-higher.py ===
+Gram Jacobian dimensions: 90
+Residual phase orbit checks: 378
+=== rank-two-coverage.py ===
+10731 one-block bounds, 128883 exact line partition and budget tests, 264 real and complex block tests
+=== rank1.py ===
+all nonconstant partitions, budgets and sizes N=2..9: 204662
+N 6 group 2 references 32 tree subproblems 4384
+N 5 group 3 references 81 tree subproblems 1694
+N 4 group 4 references 64 tree subproblems 366
+=== reference-check.py ===
+N = 2..8, e = 0..4. Fixed lists 34103 lower envelope points 364 mixture tests 2456
+=== two-complex.py ===
+Distinct complex rays: 26 choices of anchor set and pair: 89700
+One coincident orientation: 1232 both: 72 closest anchor choices: 17584
+All double coincidences obey midpoint identity, none have closest anchors.
+Exact circle identities: 14976
+Entry counts verified for 2 <= t <= 47, 0 <= h <= 73.
+=== two-lines.py ===
+12. All labelled residual graphs, orders 2 through 5 = 1098 payoff profiles = 8780
+12. Partition comparisons = 234228 star upper tests = 3372
+12. Real N=12 k=2 e=0, smaller class 4, coverage 2275/4224 = 0.5385890
+12. Real N=12 k=2 e=6, smaller class 3, coverage 35137/56320 = 0.6238814
+12. Real N=12 k=2 e=9, smaller class 3, coverage 39937/56320 = 0.7091087
+12. Labelled m-edge graphs, m=5,6, including disconnected = 5257
+12. m = 5 cycle weight = 0 minimum N times coverage = 18/5
+12. m = 6 cycle weight = 5/29 minimum N times coverage = 108/29
+12. m = 7 cycle weight = 2/9 minimum N times coverage = 34/9
+12. m = 8 cycle weight = 21/85 minimum N times coverage = 324/85
+12. m = 9 cycle weight = 16/61 minimum N times coverage = 234/61
+12. Exact partition recursions for m = 5 through 180 passed.
+=== window.py ===
+159 mask patterns through n = 7, all permutations
+385 feasible pattern/rank combinations with the required clique
+354 exact cost inversions
+32238 conditional pair bounds through n = 7
+Five-coordinate example, six exposed pairs, risk 2/5
+All checks passed.
